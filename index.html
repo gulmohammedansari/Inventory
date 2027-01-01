@@ -524,7 +524,7 @@ document.getElementById('skin').disabled = LOOK === 'classic';
   <form class="login-box" id="loginForm" autocomplete="on">
     <h1>Property Inventory</h1>
     <p class="muted">Sign in to manage your listings.</p>
-    <div class="field"><label for="lt">TEID</label><input class="in" id="lt" name="teid" autocomplete="organization" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase" required></div>
+    <div class="field"><label for="lt">Entity Name</label><input class="in" id="lt" name="entity" autocomplete="organization" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100" required></div>
     <div class="field"><label for="lu">Username</label><input class="in" id="lu" name="username" autocomplete="username" required></div>
     <div class="field"><label for="lp">Password</label><input class="in" id="lp" name="password" type="password" autocomplete="current-password" required></div>
     <div class="err" id="lerr" role="alert"></div>
@@ -560,7 +560,7 @@ document.getElementById('skin').disabled = LOOK === 'classic';
 <script>
 /* ======================= CONFIG ======================= */
 // Paste the Web App URL from Apps Script (Deploy > New deployment > Web app). Leave empty for demo mode.
-const API_URL = 'https://script.google.com/macros/s/AKfycbxuLsSNLfMwBPStwnYlVhxcN-Y1Clbe4nTB1HAjylkNzfUrUniZyRI00fBZ1h1ELGE/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby0BLQLJvIP-K5WvtGG-FNvatgovzSyAA1PQ-WsvEa7LVVs5KwSPMkYUsU1vG5Gt_aK/exec';
 
 /* ======================= HELPERS ======================= */
 const $ = (s, el = document) => el.querySelector(s);
@@ -649,14 +649,14 @@ function showLogin(msg) {
   $('#lerr').textContent = msg || ''; $('#demoHint').classList.toggle('hidden', !DEMO);
   try { sessionStorage.removeItem('tok'); } catch (e) {}
   $('#subnote').classList.add('hidden');
-  if (!$('#lt').value) { let id = ''; try { id = localStorage.getItem('teid') || ''; } catch (e) {} $('#lt').value = id || (DEMO ? 'DEMO001' : ''); }
+  if (!$('#lt').value) { let id = ''; try { id = localStorage.getItem('entity') || ''; } catch (e) {} $('#lt').value = id || (DEMO ? 'Demo Entity' : ''); }
   S.token = null; S.view = 'dashboard'; S.lastView = '';
 }
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Signing in';
   try {
-    const r = await api('login', { teid: $('#lt').value.trim().toUpperCase(), username: $('#lu').value, password: $('#lp').value });
-    S.token = r.token; try { sessionStorage.setItem('tok', r.token); localStorage.setItem('teid', $('#lt').value.trim().toUpperCase()); } catch (e) {}
+    const r = await api('login', { entity: $('#lt').value.trim(), username: $('#lu').value, password: $('#lp').value });
+    S.token = r.token; try { sessionStorage.setItem('tok', r.token); localStorage.setItem('entity', $('#lt').value.trim()); } catch (e) {}
     await boot();
   } catch (er) { $('#lerr').textContent = er.message; }
   b.disabled = false; b.textContent = 'Sign in';
@@ -1605,11 +1605,11 @@ const Mock = (() => {
   const delay = ms => new Promise(r => setTimeout(r, ms));
   async function call(action, d, token) {
     await delay(220);
-    if (action === 'login') { if (!d.teid) fail('LOGIN', 'Enter TEID, username and password.'); const u = users[String(d.username).trim().toLowerCase()]; if (!u || u[0] !== d.password) fail('LOGIN', 'Wrong username or password.'); const t = 'demo' + Math.random().toString(36).slice(2); sessions[t] = { username: d.username.toLowerCase(), role: u[1] }; return { ok: true, token: t, user: sessions[t] }; }
+    if (action === 'login') { if (!d.entity) fail('LOGIN', 'Enter Entity Name, username and password.'); const u = users[String(d.username).trim().toLowerCase()]; if (!u || u[0] !== d.password) fail('LOGIN', 'Wrong username or password.'); const t = 'demo' + Math.random().toString(36).slice(2); sessions[t] = { username: d.username.toLowerCase(), role: u[1] }; return { ok: true, token: t, user: sessions[t] }; }
     const user = sessions[token]; if (!user || !users[user.username]) fail('AUTH', 'Session expired. Please sign in again.');
     user.role = users[user.username][1];
     const admin = user.role === 'admin';
-    if (action === 'bootstrap') return { ok: true, tenant: { teid: 'DEMO001' }, user, listings: db.filter(o => admin || !o.deleted).map(o => view(o, user.role)), audit: audit.filter(a => admin || a.action !== 'ENQ' || a.user === user.username).map(a => admin ? a : { ...a, changes: undefined }), settings: { ...settings }, lists, enquiries: enq.filter(q => admin || q.assignedTo === user.username || q.createdBy === user.username).map(q => ({ ...q })), team: admin ? Object.keys(users) : [user.username] };
+    if (action === 'bootstrap') return { ok: true, tenant: { name: 'Demo Entity' }, user, listings: db.filter(o => admin || !o.deleted).map(o => view(o, user.role)), audit: audit.filter(a => admin || a.action !== 'ENQ' || a.user === user.username).map(a => admin ? a : { ...a, changes: undefined }), settings: { ...settings }, lists, enquiries: enq.filter(q => admin || q.assignedTo === user.username || q.createdBy === user.username).map(q => ({ ...q })), team: admin ? Object.keys(users) : [user.username] };
     if (action === 'logout') { delete sessions[token]; return { ok: true }; }
     const goodPw = p => { if (String(p || '').length < 8) fail('INVALID', 'Password must be at least 8 characters.'); return p; };
     const list = () => ({ ok: true, users: Object.entries(users).map(([username, u]) => ({ username, role: u[1], ready: true })) });
