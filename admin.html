@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Platform admin</title>
+<style>
+:root{--ink:#10222F;--ink2:#52636F;--paper:#EEF2F4;--card:#fff;--line:#D5DDE2;--rail:#0C1B26;--gold:#F2A900;--green:#0A6B52;--red:#A63A2B;--amber:#8A5A00;--blue:#1F5C8B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+h1,h2,h3{margin:0;line-height:1.25}h1{font-size:22px}h2{font-size:18px}h3{font-size:15px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+.hidden{display:none!important}
+.muted{color:var(--ink2)}.small{font-size:13px}
+header.top{background:var(--rail);color:#DCE7ED;display:flex;gap:6px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+header.top b{margin-right:14px}
+header.top button{background:none;border:0;color:inherit;padding:8px 12px;border-radius:6px}
+header.top button[aria-current="true"]{background:var(--gold);color:#1B1300;font-weight:600}
+header.top .right{margin-left:auto}
+main{max-width:1140px;margin:0 auto;padding:22px 16px 60px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:8px 14px;font-weight:600}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1B1300}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.in{font:inherit;color:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;width:100%;min-width:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2);min-width:0}
+label .in{font-weight:400;color:var(--ink);font-size:15px}
+label.check{flex-direction:row;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid .full{grid-column:1/-1}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.counts button{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 14px;text-align:left;min-width:104px}
+.counts button b{display:block;font-size:22px}
+.counts button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--ink2);background:#F8FAFB}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#FFF8E5}
+.state{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12.5px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.Active,.Paid{color:var(--green)}.Demo,.Scheduled{color:var(--blue)}.Grace,.Unpaid{color:var(--amber)}.Expired,.Suspended{color:var(--red)}.Notactivated,.Cancelled{color:var(--ink2)}
+.empty{background:var(--card);border:1px dashed var(--line);padding:28px;text-align:center;color:var(--ink2)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
+dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100% - 20px));max-height:92vh;color:var(--ink)}
+dialog::backdrop{background:rgba(12,27,38,.55)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.db{padding:16px 20px 24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.facts div{font-weight:600}.facts span{display:block;font-size:12.5px;font-weight:400;color:var(--ink2)}
+.err{color:var(--red);font-size:13.5px;min-height:20px;margin:8px 0 0}
+.note{background:#FFF4D1;border-radius:7px;padding:10px 12px;font-size:13.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:50;max-width:92vw}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--rail)}
+#login form{background:#fff;border-radius:10px;padding:28px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+@media(max-width:700px){
+  .grid{grid-template-columns:1fr}
+  header.top{padding:8px 10px;gap:2px}header.top b{width:100%}header.top button{padding:7px 8px;font-size:14px}
+  table.cards{border:0;background:none}table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards tr{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:8px 0}
+  table.cards td{border:0;padding:3px 12px;display:flex;justify-content:space-between;gap:12px;text-align:right;overflow-wrap:anywhere}
+  table.cards td::before{content:attr(data-l);color:var(--ink2);font-size:13px;text-align:left}
+}
+/* invoice print: only the sheet goes to paper */
+.sheet{font-size:13.5px}.sheet table{border:0;margin:14px 0}.sheet th,.sheet td{padding:7px 8px}
+.sheet .r{text-align:right}
+@media print{
+  body>*:not(dialog){display:none!important}
+  body{background:#fff}
+  dialog{position:static;width:100%;max-width:100%;max-height:none;box-shadow:none;border-radius:0;margin:0}
+  .dh,.noprint{display:none!important}.db{padding:0}
+  @page{margin:16mm}
+}
+</style>
+</head>
+<body>
+<section id="login">
+  <form id="loginForm">
+    <h1>Platform admin</h1>
+    <label>Username<input class="in" id="au" autocomplete="username" required></label>
+    <label>Password<input class="in" id="ap" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="aerr" role="alert"></div>
+    <button class="btn primary" id="abtn">Sign in</button>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <header class="top"><b>Platform admin</b>
+    <button data-tab="tenants">Tenants</button><button data-tab="invoices">Invoices</button><button data-tab="packages">Packages</button><button data-tab="settings">Settings</button>
+    <button class="right" id="out">Sign out</button>
+  </header>
+  <main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+// Paste the same Web App URL that index.html uses
+const API_URL = 'https://script.google.com/macros/s/AKfycbxuLsSNLfMwBPStwnYlVhxcN-Y1Clbe4nTB1HAjylkNzfUrUniZyRI00fBZ1h1ELGE/exec';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const day = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+const addDays = (d, n) => { const p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); };
+const addMonths = (d, n) => { const p = d.split('-'); const last = new Date(Date.UTC(+p[0], +p[1] - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(+p[0], +p[1] - 1 + n, Math.min(+p[2], last))).toISOString().slice(0, 10); };
+const badge = s => `<span class="state ${String(s).replace(/\s/g, '')}">${esc(s)}</span>`;
+const S = { token: null, tab: 'tenants', filter: '', q: '', data: null };
+try { S.token = sessionStorage.getItem('ptok'); } catch (e) {}
+
+async function api(action, data = {}) {
+  if (!API_URL) throw new Error('Set API_URL near the bottom of admin.html first.');
+  let j;
+  try {
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...data }) });
+    j = await res.json();
+  } catch (e) { throw new Error('Cannot reach the server. Check your connection and the Web App deployment.'); }
+  if (!j.ok) { const er = new Error(j.error || 'Something went wrong.'); er.code = j.code; throw er; }
+  return j;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 3000); }
+function signedOut(msg) {
+  S.token = null; S.data = null; try { sessionStorage.removeItem('ptok'); } catch (e) {}
+  $('#dlg').close(); $('#app').classList.add('hidden'); $('#login').classList.remove('hidden'); $('#aerr').textContent = msg || '';
+}
+async function load() {
+  S.data = await api('p.bootstrap');
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); render();
+}
+/* Runs one change, reloads, reports. Errors stay next to the button that caused them. */
+async function run(button, action, data, done, errEl) {
+  if (errEl) errEl.textContent = '';
+  if (button) button.disabled = true;
+  try { const r = await api(action, data); await load(); if (done) toast(done); return r; }
+  catch (e) { if (e.code === 'AUTH') signedOut(e.message); else if (errEl) errEl.textContent = e.message; else toast(e.message); return null; }
+  finally { if (button) button.disabled = false; }
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); const b = $('#abtn'); b.disabled = true; $('#aerr').textContent = '';
+  try { const r = await api('p.login', { username: $('#au').value, password: $('#ap').value }); S.token = r.token; try { sessionStorage.setItem('ptok', r.token); } catch (x) {} $('#ap').value = ''; await load(); }
+  catch (er) { $('#aerr').textContent = er.message; }
+  b.disabled = false;
+};
+$('#out').onclick = async () => { try { await api('p.logout'); } catch (e) {} signedOut(); };
+$$('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+
+function render() {
+  $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab));
+  ({ tenants: viewTenants, invoices: viewInvoices, packages: viewPackages, settings: viewSettings })[S.tab]();
+}
+const tierName = code => (S.data.packages.find(p => p.code === code) || {}).name || code || '—';
+
+/* ---------- tenants ---------- */
+const STATES = ['Active', 'Demo', 'Grace', 'Expired', 'Not activated', 'Scheduled', 'Suspended'];
+function viewTenants() {
+  const all = S.data.tenants, soon = t => t.sub.allowed && t.sub.daysLeft <= 15;
+  $('#main').innerHTML = `
+    <div class="head"><h1>Tenants</h1><button class="btn primary" id="onboard">Onboard new tenant</button></div>
+    <div class="counts">${[['', 'All', all.length], ['soon', 'Ending in 15 days', all.filter(soon).length], ...STATES.map(s => [s, s, all.filter(t => t.sub.state === s).length]).filter(x => x[2])]
+      .map(([v, n, c]) => `<button data-f="${v}" aria-pressed="${S.filter === v}"><b>${c}</b>${n}</button>`).join('')}</div>
+    <input class="in" id="q" placeholder="Search TEID, business, contact or phone" aria-label="Search tenants" value="${esc(S.q)}" style="margin-bottom:12px">
+    <div id="list"></div>`;
+  const paint = () => {
+    const q = S.q.trim().toLowerCase();
+    const rows = all.filter(t => (!S.filter || (S.filter === 'soon' ? soon(t) : t.sub.state === S.filter)) && (!q || [t.teid, t.name, t.contact, t.phone].join(' ').toLowerCase().includes(q)));
+    $('#list').innerHTML = rows.length ? `<table class="cards"><thead><tr><th>TEID</th><th>Business</th><th>Package</th><th>Status</th><th>Activated</th><th>Deactivates</th><th>Billed</th></tr></thead><tbody>
+      ${rows.map(t => `<tr class="click" tabindex="0" data-t="${esc(t.teid)}"><td data-l="TEID"><b>${esc(t.teid)}</b></td><td data-l="Business">${esc(t.name)}<div class="muted small">${esc([t.contact, t.phone].filter(Boolean).join(', '))}</div></td>
+        <td data-l="Package">${esc(tierName(t.tier))}</td><td data-l="Status">${badge(t.sub.state)}</td><td data-l="Activated">${day(t.activatedOn)}</td>
+        <td data-l="Deactivates">${day(t.expiresOn)}${t.sub.state === 'Grace' ? `<div class="muted small">grace to ${day(t.graceUntil)}</div>` : t.sub.allowed && t.sub.daysLeft <= 15 ? `<div class="muted small">${t.sub.daysLeft} days left</div>` : ''}</td>
+        <td data-l="Billed">${day(t.billedOn)}</td></tr>`).join('')}</tbody></table>`
+      : `<div class="empty">${all.length ? 'No tenant matches.' : 'No tenants yet. Onboard your first one.'}</div>`;
+    $$('[data-t]').forEach(r => { r.onclick = () => openTenant(r.dataset.t); r.onkeydown = e => { if (e.key === 'Enter') openTenant(r.dataset.t); }; });
+  };
+  $$('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; viewTenants(); });
+  $('#q').oninput = e => { S.q = e.target.value; paint(); };
+  $('#onboard').onclick = openOnboard;
+  paint();
+}
+
+function dialog(title, sub, body) {
+  const d = $('#dlg');
+  d.innerHTML = `<div class="dh"><div><h2>${title}</h2><div class="muted small">${sub}</div></div><button class="btn sm" id="close">Close</button></div><div class="db">${body}</div>`;
+  $('#close').onclick = () => d.close();
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+const field = (name, label, value = '', type = 'text', extra = '', cls = '') => `<label class="${cls}">${label}<input class="in" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+const contactFields = t => field('name', 'Business name', t.name, 'text', 'required') + field('contact', 'Contact person', t.contact) + field('phone', 'Phone', t.phone, 'tel') + field('email', 'Email', t.email, 'email')
+  + field('address', 'Billing address', t.address, 'text', '', 'full') + field('gstin', 'GSTIN', t.gstin, 'text', 'maxlength="15"') + field('notes', 'Private notes', t.notes);
+const values = form => Object.fromEntries(new FormData(form));
+
+function openOnboard() {
+  dialog('Onboard new tenant', 'Creates the account. Activate it in the next step.', `
+    <form id="of"><div class="grid">
+      ${contactFields({})}
+      ${field('teid', 'TEID (blank to generate)', '', 'text', 'maxlength="12" style="text-transform:uppercase"')}
+      <label>Data<select class="in" name="source"><option value="new">New, empty sheet</option><option value="old">Use an existing inventory sheet</option></select></label>
+      ${field('existingSheet', 'Link of the existing Google Sheet', '', 'url', '', 'full hidden')}
+      ${field('adminUsername', 'Tenant admin username', 'admin', 'text', 'autocomplete="off"', 'new')}
+      ${field('adminPassword', 'Temporary password (8 or more)', 'Pw-' + Math.random().toString(36).slice(2, 10), 'text', 'autocomplete="off"', 'new')}
+    </div><div class="err" id="oerr" role="alert"></div><button class="btn primary" id="osave">Create tenant</button></form>`);
+  const f = $('#of');
+  f.elements.source.onchange = () => { const old = f.elements.source.value === 'old'; f.elements.existingSheet.parentNode.classList.toggle('hidden', !old); $$('.new', f).forEach(x => x.classList.toggle('hidden', old)); };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const item = values(f), old = item.source === 'old';
+    if (old && !item.existingSheet) { $('#oerr').textContent = 'Paste the link of the existing sheet.'; return; }
+    if (old) item.adminUsername = item.adminPassword = ''; else item.existingSheet = '';
+    const r = await run($('#osave'), 'p.onboard', { item }, '', $('#oerr'));
+    if (!r) return;
+    openTenant(r.teid, old ? 'Tenant created with the existing sheet. Logins stay as they were.'
+      : `Tenant created. Give them: TEID <b>${esc(r.teid)}</b>, username <b>${esc(item.adminUsername.toLowerCase())}</b>, password <b>${esc(item.adminPassword)}</b>. The password is not shown again.`);
+  };
+}
+
+function openTenant(teid, note) {
+  const t = S.data.tenants.find(x => x.teid === teid); if (!t) return;
+  const today = S.data.today, set = S.data.settings;
+  const startDefault = t.sub.allowed && t.sub.state !== 'Demo' && t.expiresOn >= today ? addDays(t.expiresOn, 1) : today;
+  const invoices = S.data.invoices.filter(i => i.teid === teid).reverse();
+  dialog(esc(t.name), `TEID ${esc(t.teid)}`, `
+    ${note ? `<p class="note">${note}</p>` : ''}
+    <div class="facts">
+      <div><span>Status</span>${badge(t.sub.state)}</div><div><span>Package</span>${esc(tierName(t.tier))}${t.kind === 'Demo' ? ' (demo)' : ''}</div>
+      <div><span>Activated</span>${day(t.activatedOn)}</div><div><span>Deactivates after</span>${day(t.expiresOn)}</div>
+      <div><span>Grace until</span>${day(t.graceUntil)}</div><div><span>Billed</span>${day(t.billedOn)}</div>
+    </div>
+
+    <h3>${t.expiresOn ? 'Renew or change plan' : 'Activate'}</h3>
+    <form id="af"><div class="grid">
+      <label>Type<select class="in" name="kind"><option value="Paid">Paid</option><option value="Demo">Demo</option></select></label>
+      <label>Package<select class="in" name="tier">${S.data.packages.map(p => `<option value="${esc(p.code)}" ${p.code === (t.tier || 'STANDARD') ? 'selected' : ''}>${esc(p.name)} (${p.maxUsers || 'any'} logins, ${p.maxListings || 'any'} listings)</option>`).join('')}</select></label>
+      ${field('start', 'Activation date', startDefault, 'date', 'required')}
+      <div class="row" style="flex-wrap:nowrap">
+        <label style="flex:1" id="qtyw">Duration<input class="in" name="qty" type="number" min="1" step="1" value="12"></label>
+        <label style="flex:1">Set by<select class="in" name="unit"><option value="months">Months</option><option value="days">Days</option><option value="date">End date</option></select></label>
+      </div>
+      ${field('end', 'Deactivation date', '', 'date', '', 'full hidden')}
+      <div class="full note" id="preview"></div>
+      <label class="check full paid"><input type="checkbox" name="createInvoice" checked> Create invoice</label>
+      ${field('billedOn', 'Billed date', today, 'date', '', 'paid')}
+      ${field('amount', 'Amount before tax (₹)', '', 'number', 'min="0" step="0.01"', 'paid inv')}
+    </div><div class="err" id="aferr" role="alert"></div><button class="btn primary" id="asave">Activate</button></form>
+
+    <h3>Grace period and suspension</h3>
+    <div class="row">
+      <label style="width:130px">Grace days<input class="in" id="gdays" type="number" min="0" max="365" value="${esc(set.graceDays)}"></label>
+      <button class="btn" id="gsave" ${t.expiresOn ? '' : 'disabled'}>Give grace</button>
+      ${t.graceUntil ? '<button class="btn" id="gclear">Remove grace</button>' : ''}
+      <button class="btn danger" id="susp">${t.suspended ? 'Lift suspension' : 'Suspend now'}</button>
+    </div><div class="err" id="gerr" role="alert"></div>
+
+    <h3>Invoices</h3>
+    ${invoices.length ? invoiceTable(invoices, false) : '<div class="muted">None yet.</div>'}
+
+    <h3>Logins and usage</h3>
+    <div id="usage"><button class="btn sm" id="loadu">Show logins</button> <a class="btn sm" href="${esc(t.sheetUrl)}" target="_blank" rel="noopener">Open data sheet</a></div>
+
+    <h3>Business details</h3>
+    <form id="df"><div class="grid">${contactFields(t)}</div><div class="err" id="derr" role="alert"></div><button class="btn" id="dsave">Save details</button></form>`);
+
+  const af = $('#af'), el = af.elements;
+  const endDate = () => {
+    const qty = Number(el.qty.value), start = el.start.value;
+    if (el.unit.value === 'date') return el.end.value;
+    if (!start || !(qty >= 1)) return '';
+    return el.unit.value === 'months' ? addDays(addMonths(start, qty), -1) : addDays(start, qty - 1);
+  };
+  let typed = false;
+  const suggest = () => {
+    if (typed) return;
+    const p = S.data.packages.find(x => x.code === el.tier.value) || {}, qty = Number(el.qty.value) || 0;
+    const months = el.unit.value === 'months' ? qty : el.unit.value === 'days' ? qty / 30 : 0;
+    el.amount.value = p.monthlyPrice && months ? Math.round(p.monthlyPrice * months) : '';
+  };
+  const sync = () => {
+    const demo = el.kind.value === 'Demo', byDate = el.unit.value === 'date', end = endDate();
+    $('#qtyw').classList.toggle('hidden', byDate); el.end.parentNode.classList.toggle('hidden', !byDate);
+    $$('.paid', af).forEach(x => x.classList.toggle('hidden', demo));
+    if (!demo) $('.inv', af).classList.toggle('hidden', !el.createInvoice.checked);
+    $('#preview').textContent = end ? `Access from ${day(el.start.value)} to the end of ${day(end)}.` : 'Enter the duration or end date.';
+    $('#asave').textContent = demo ? 'Start demo' : t.expiresOn ? 'Renew' : 'Activate';
+  };
+  el.kind.onchange = () => { if (el.kind.value === 'Demo') { el.unit.value = 'days'; el.qty.value = set.demoDays; el.start.value = today; } else { el.unit.value = 'months'; el.qty.value = 12; el.start.value = startDefault; } suggest(); sync(); };
+  el.amount.oninput = () => typed = true;
+  ['tier', 'unit', 'qty'].forEach(n => el[n].addEventListener('input', () => { suggest(); sync(); }));
+  [el.start, el.end, el.createInvoice].forEach(x => x.addEventListener('input', sync));
+  suggest(); sync();
+  af.onsubmit = async e => {
+    e.preventDefault();
+    const v = values(af); v.createInvoice = el.createInvoice.checked && v.kind === 'Paid'; if (v.kind === 'Demo') v.billedOn = v.amount = '';
+    const r = await run($('#asave'), 'p.activate', { teid, ...v }, '', $('#aferr'));
+    if (r) openTenant(teid, r.invoiceNo ? `Saved. Invoice <b>${esc(r.invoiceNo)}</b> is listed under Invoices below.` : 'Saved.');
+  };
+  const grace = async (b, days, done) => { if (await run(b, 'p.grace', { teid, days }, done, $('#gerr'))) openTenant(teid); };
+  $('#gsave').onclick = e => grace(e.target, Number($('#gdays').value), 'Grace period set');
+  if ($('#gclear')) $('#gclear').onclick = e => grace(e.target, 0, 'Grace removed');
+  $('#susp').onclick = async e => {
+    if (!t.suspended && !confirm(`Suspend ${t.name}? Everyone in this business is locked out immediately.`)) return;
+    if (await run(e.target, 'p.suspend', { teid, on: !t.suspended }, t.suspended ? 'Suspension lifted' : 'Suspended', $('#gerr'))) openTenant(teid);
+  };
+  $('#df').onsubmit = async e => { e.preventDefault(); if (await run($('#dsave'), 'p.update', { teid, item: values($('#df')) }, 'Details saved', $('#derr'))) openTenant(teid); };
+  $('#loadu').onclick = async e => {
+    e.target.disabled = true;
+    try {
+      const r = await api('p.tenant', { teid });
+      $('#usage').innerHTML = `<p>${r.listings} of ${t.maxListings || 'unlimited'} listings, ${r.users.length} of ${t.maxUsers || 'unlimited'} logins.</p>
+        ${r.users.map(u => `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><span><b>${esc(u.username)}</b> <span class="muted">${u.role}</span></span><button class="btn sm" data-reset="${esc(u.username)}">Reset password</button></div>`).join('')}
+        <p><a class="btn sm" href="${esc(t.sheetUrl)}" target="_blank" rel="noopener">Open data sheet</a></p>`;
+      $$('[data-reset]').forEach(b => b.onclick = async () => {
+        const password = prompt(`New password for ${b.dataset.reset} (8 or more characters)`);
+        if (password) await run(b, 'p.resetTenantPassword', { teid, username: b.dataset.reset, password }, 'Password reset');
+      });
+    } catch (er) { if (er.code === 'AUTH') signedOut(er.message); else { toast(er.message); e.target.disabled = false; } }
+  };
+  bindInvoices(() => openTenant(teid));
+}
+
+/* ---------- invoices ---------- */
+function invoiceTable(rows, withTenant) {
+  return `<table class="cards"><thead><tr><th>Invoice</th>${withTenant ? '<th>Tenant</th>' : ''}<th>Billed</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+    ${rows.map(i => `<tr><td data-l="Invoice"><b>${esc(i.invoiceNo)}</b></td>${withTenant ? `<td data-l="Tenant">${esc(i.tenantName)}</td>` : ''}<td data-l="Billed">${day(i.billedOn)}</td><td data-l="Total">${money(i.total)}</td>
+      <td data-l="Status">${badge(i.status)}${i.paidOn ? `<div class="muted small">${day(i.paidOn)} ${esc(i.payMode)}</div>` : ''}</td>
+      <td data-l=""><span class="row" style="justify-content:flex-end"><button class="btn sm" data-view="${esc(i.invoiceNo)}">View PDF</button>
+        <select class="in" style="width:auto;padding:4px" data-status="${esc(i.invoiceNo)}" aria-label="Status of ${esc(i.invoiceNo)}">${['Unpaid', 'Paid', 'Cancelled'].map(s => `<option ${s === i.status ? 'selected' : ''}>${s}</option>`).join('')}</select></span></td></tr>`).join('')}</tbody></table>`;
+}
+function bindInvoices(after) {
+  $$('[data-view]').forEach(b => b.onclick = () => openInvoice(b.dataset.view));
+  $$('[data-status]').forEach(s => s.onchange = async () => {
+    const status = s.value, payMode = status === 'Paid' ? prompt('How was it paid? (UPI, bank, cash…)', 'UPI') : '';
+    if (payMode === null) { after(); return; }
+    await run(s, 'p.invoice', { invoiceNo: s.dataset.status, status, payMode }, 'Invoice updated'); after();
+  });
+}
+function viewInvoices() {
+  const rows = [...S.data.invoices].reverse();
+  const sum = st => rows.filter(i => i.status === st).reduce((a, i) => a + i.total, 0);
+  $('#main').innerHTML = `<div class="head"><h1>Invoices</h1><div class="muted">Unpaid ${money(sum('Unpaid'))}, paid ${money(sum('Paid'))}</div></div>
+    ${rows.length ? invoiceTable(rows, true) : '<div class="empty">No invoices yet. One is created when you activate a paid plan.</div>'}`;
+  bindInvoices(viewInvoices);
+}
+function inWords(n) {
+  const one = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const ten = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const two = x => x < 20 ? one[x] : ten[Math.floor(x / 10)] + (x % 10 ? ' ' + one[x % 10] : '');
+  const say = x => { const o = [];
+    if (x >= 1e7) { o.push(say(Math.floor(x / 1e7)) + ' Crore'); x %= 1e7; }
+    if (x >= 1e5) { o.push(two(Math.floor(x / 1e5)) + ' Lakh'); x %= 1e5; }
+    if (x >= 1e3) { o.push(two(Math.floor(x / 1e3)) + ' Thousand'); x %= 1e3; }
+    if (x >= 100) { o.push(one[Math.floor(x / 100)] + ' Hundred'); x %= 100; }
+    if (x) o.push(two(x)); return o.join(' '); };
+  const r = Math.floor(n), p = Math.round((n - r) * 100);
+  return 'Rupees ' + (say(r) || 'Zero') + (p ? ' and ' + two(p) + ' Paise' : '') + ' only';
+}
+function openInvoice(no) {
+  const i = S.data.invoices.find(x => x.invoiceNo === no), s = S.data.settings;
+  const teid = i.teid;
+  // Same state code (first two digits of GSTIN), or an unregistered buyer: CGST + SGST. Otherwise IGST.
+  const inter = i.tenantGstin && s.sellerGstin && i.tenantGstin.slice(0, 2) !== s.sellerGstin.slice(0, 2);
+  const taxRows = !i.taxRate ? '' : inter ? [['IGST', i.taxRate, i.tax]] : [['CGST', i.taxRate / 2, i.tax / 2], ['SGST', i.taxRate / 2, i.tax / 2]];
+  const line = (a, b) => `<tr><td colspan="2" class="r">${a}</td><td class="r">${b}</td></tr>`;
+  dialog('Invoice ' + esc(no), 'Use Print and choose "Save as PDF".', `
+    <p class="noprint"><button class="btn primary" id="print">Print / Save as PDF</button> <button class="btn" id="back">Back</button></p>
+    <div class="sheet">
+      <div class="head" style="align-items:flex-start;flex-wrap:nowrap">
+        <div><h1>${esc(s.sellerName || 'Add your business name in Settings')}</h1><div>${esc(s.sellerAddress)}</div><div>${esc([s.sellerPhone, s.sellerEmail].filter(Boolean).join(', '))}</div>${s.sellerGstin ? `<div>GSTIN: ${esc(s.sellerGstin)}</div>` : ''}</div>
+        <div class="r"><h2>${i.taxRate ? 'Tax invoice' : 'Invoice'}</h2><div>${esc(no)}</div><div>${day(i.billedOn)}</div>${i.status === 'Cancelled' ? '<div class="state Cancelled">Cancelled</div>' : i.status === 'Paid' ? '<div class="state Paid">Paid</div>' : ''}</div>
+      </div>
+      <div><b>Billed to</b><div>${esc(i.tenantName)} (TEID ${esc(teid)})</div><div>${esc(i.tenantAddress)}</div>${i.tenantGstin ? `<div>GSTIN: ${esc(i.tenantGstin)}</div>` : ''}</div>
+      <table><thead><tr><th>Description</th><th>${s.sacCode ? 'SAC' : ''}</th><th class="r">Amount</th></tr></thead><tbody>
+        <tr><td>${esc(i.description)}<div class="muted">${day(i.periodFrom)} to ${day(i.periodTo)}</div></td><td>${esc(s.sacCode)}</td><td class="r">${money(i.amount)}</td></tr>
+        ${(taxRows || []).map(([n, r, v]) => line(`${n} @ ${r}%`, money(v))).join('')}
+        ${line('<b>Total</b>', `<b>${money(i.total)}</b>`)}
+      </tbody></table>
+      <p>${inWords(i.total)}</p>
+      ${s.bankDetails ? `<p><b>Payment to</b><br>${esc(s.bankDetails)}</p>` : ''}
+      ${s.invoiceNote ? `<p class="muted">${esc(s.invoiceNote)}</p>` : ''}
+    </div>`);
+  $('#print').onclick = () => { const title = document.title; document.title = 'Invoice ' + no.replace(/\//g, '-'); window.print(); document.title = title; };
+  $('#back').onclick = () => { $('#dlg').close(); if (S.tab === 'tenants') openTenant(teid); };
+}
+
+/* ---------- packages ---------- */
+function viewPackages() {
+  const form = p => `<form class="box pk" style="margin-bottom:12px"><div class="grid">
+      ${field('code', 'Code', p.code, 'text', p.code ? 'readonly' : 'required maxlength="20"')}${field('name', 'Name', p.name, 'text', 'required')}
+      ${field('maxUsers', 'Logins allowed (0 = unlimited)', p.maxUsers ?? 0, 'number', 'min="0"')}${field('maxListings', 'Listings allowed (0 = unlimited)', p.maxListings ?? 0, 'number', 'min="0"')}
+      ${field('monthlyPrice', 'Price per month before tax (₹)', p.monthlyPrice ?? 0, 'number', 'min="0"')}
+    </div><div class="err" role="alert"></div><button class="btn primary">${p.code ? 'Save' : 'Add package'}</button></form>`;
+  $('#main').innerHTML = `<div class="head"><h1>Packages</h1></div><p class="muted">A change applies to tenants from their next activation or renewal.</p>${S.data.packages.map(form).join('')}<h2 style="margin:20px 0 10px">New package</h2>${form({})}`;
+  $$('.pk').forEach(f => f.onsubmit = e => { e.preventDefault(); run($('button', f), 'p.package', { item: values(f) }, 'Package saved', $('.err', f)); });
+}
+
+/* ---------- settings ---------- */
+function viewSettings() {
+  const s = S.data.settings;
+  $('#main').innerHTML = `<div class="head"><h1>Settings</h1></div>
+    <form class="box" id="sf"><h2 style="margin-bottom:12px">Your business, as printed on invoices</h2><div class="grid">
+      ${field('sellerName', 'Business name', s.sellerName)}${field('sellerGstin', 'GSTIN (blank: no tax is charged)', s.sellerGstin, 'text', 'maxlength="15"')}
+      ${field('sellerAddress', 'Address', s.sellerAddress, 'text', '', 'full')}
+      ${field('sellerPhone', 'Phone (shown to tenants whose plan ended)', s.sellerPhone)}${field('sellerEmail', 'Email', s.sellerEmail, 'email')}
+      ${field('bankDetails', 'Bank or UPI details', s.bankDetails, 'text', '', 'full')}
+      ${field('invoicePrefix', 'Invoice number prefix', s.invoicePrefix, 'text', 'maxlength="8"')}${field('taxRate', 'GST rate %', s.taxRate, 'number', 'min="0" max="50"')}
+      ${field('sacCode', 'SAC code', s.sacCode)}${field('invoiceNote', 'Note at the foot of invoices', s.invoiceNote)}
+      ${field('demoDays', 'Default demo days', s.demoDays, 'number', 'min="1"')}${field('graceDays', 'Default grace days', s.graceDays, 'number', 'min="0"')}
+    </div><div class="err" id="serr" role="alert"></div><button class="btn primary" id="ssave">Save settings</button></form>
+    <form class="box" id="pf" style="margin-top:16px"><h2 style="margin-bottom:12px">Change admin password</h2><div class="grid">
+      ${field('current', 'Current password', '', 'password', 'required autocomplete="current-password"', 'full')}
+      ${field('password', 'New password', '', 'password', 'required minlength="8" autocomplete="new-password"')}${field('again', 'New password again', '', 'password', 'required autocomplete="new-password"')}
+    </div><div class="err" id="perr" role="alert"></div><button class="btn" id="psave">Change password</button></form>`;
+  $('#sf').onsubmit = e => { e.preventDefault(); run($('#ssave'), 'p.settings', { settings: values($('#sf')) }, 'Settings saved', $('#serr')); };
+  $('#pf').onsubmit = async e => {
+    e.preventDefault(); const v = values($('#pf'));
+    if (v.password !== v.again) { $('#perr').textContent = 'The two new passwords do not match.'; return; }
+    try { const r = await api('p.changePassword', v); S.token = r.token; try { sessionStorage.setItem('ptok', r.token); } catch (x) {} $('#pf').reset(); $('#perr').textContent = ''; toast('Password changed'); }
+    catch (er) { $('#perr').textContent = er.message; }
+  };
+}
+
+if (S.token) load().catch(e => signedOut(e.message));
+</script>
+</body>
+</html>
