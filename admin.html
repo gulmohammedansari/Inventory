@@ -99,7 +99,7 @@ dialog::backdrop{background:rgba(12,27,38,.55)}
 
 <script>
 // Paste the same Web App URL that index.html uses
-const API_URL = 'https://script.google.com/macros/s/AKfycbxuLsSNLfMwBPStwnYlVhxcN-Y1Clbe4nTB1HAjylkNzfUrUniZyRI00fBZ1h1ELGE/exec';
+const API_URL = '';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -194,10 +194,9 @@ const contactFields = t => field('name', 'Business name', t.name, 'text', 'requi
 const values = form => Object.fromEntries(new FormData(form));
 
 function openOnboard() {
-  dialog('Onboard new tenant', 'Creates the account. Activate it in the next step.', `
+  dialog('Onboard new tenant', 'A random TEID is generated. Activate the tenant in the next step.', `
     <form id="of"><div class="grid">
       ${contactFields({})}
-      ${field('teid', 'TEID (blank to generate)', '', 'text', 'maxlength="12" style="text-transform:uppercase"')}
       <label>Data<select class="in" name="source"><option value="new">New, empty sheet</option><option value="old">Use an existing inventory sheet</option></select></label>
       ${field('existingSheet', 'Link of the existing Google Sheet', '', 'url', '', 'full hidden')}
       ${field('adminUsername', 'Tenant admin username', 'admin', 'text', 'autocomplete="off"', 'new')}
