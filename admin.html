@@ -162,13 +162,13 @@ function viewTenants() {
     <div class="head"><h1>Tenants</h1><button class="btn primary" id="onboard">Onboard new tenant</button></div>
     <div class="counts">${[['', 'All', all.length], ['soon', 'Ending in 15 days', all.filter(soon).length], ...STATES.map(s => [s, s, all.filter(t => t.sub.state === s).length]).filter(x => x[2])]
       .map(([v, n, c]) => `<button data-f="${v}" aria-pressed="${S.filter === v}"><b>${c}</b>${n}</button>`).join('')}</div>
-    <input class="in" id="q" placeholder="Search TEID, business, contact or phone" aria-label="Search tenants" value="${esc(S.q)}" style="margin-bottom:12px">
+    <input class="in" id="q" placeholder="Search entity, contact or phone" aria-label="Search tenants" value="${esc(S.q)}" style="margin-bottom:12px">
     <div id="list"></div>`;
   const paint = () => {
     const q = S.q.trim().toLowerCase();
-    const rows = all.filter(t => (!S.filter || (S.filter === 'soon' ? soon(t) : t.sub.state === S.filter)) && (!q || [t.teid, t.name, t.contact, t.phone].join(' ').toLowerCase().includes(q)));
-    $('#list').innerHTML = rows.length ? `<table class="cards"><thead><tr><th>TEID</th><th>Business</th><th>Package</th><th>Status</th><th>Activated</th><th>Deactivates</th><th>Billed</th></tr></thead><tbody>
-      ${rows.map(t => `<tr class="click" tabindex="0" data-t="${esc(t.teid)}"><td data-l="TEID"><b>${esc(t.teid)}</b></td><td data-l="Business">${esc(t.name)}<div class="muted small">${esc([t.contact, t.phone].filter(Boolean).join(', '))}</div></td>
+    const rows = all.filter(t => (!S.filter || (S.filter === 'soon' ? soon(t) : t.sub.state === S.filter)) && (!q || [t.name, t.contact, t.phone].join(' ').toLowerCase().includes(q)));
+    $('#list').innerHTML = rows.length ? `<table class="cards"><thead><tr><th>Entity Name</th><th>Package</th><th>Status</th><th>Activated</th><th>Deactivates</th><th>Billed</th></tr></thead><tbody>
+      ${rows.map(t => `<tr class="click" tabindex="0" data-t="${esc(t.teid)}"><td data-l="Entity Name"><b>${esc(t.name)}</b><div class="muted small">${esc([t.contact, t.phone].filter(Boolean).join(', '))}</div></td>
         <td data-l="Package">${esc(tierName(t.tier))}</td><td data-l="Status">${badge(t.sub.state)}</td><td data-l="Activated">${day(t.activatedOn)}</td>
         <td data-l="Deactivates">${day(t.expiresOn)}${t.sub.state === 'Grace' ? `<div class="muted small">grace to ${day(t.graceUntil)}</div>` : t.sub.allowed && t.sub.daysLeft <= 15 ? `<div class="muted small">${t.sub.daysLeft} days left</div>` : ''}</td>
         <td data-l="Billed">${day(t.billedOn)}</td></tr>`).join('')}</tbody></table>`
@@ -189,12 +189,12 @@ function dialog(title, sub, body) {
   d.scrollTop = 0;
 }
 const field = (name, label, value = '', type = 'text', extra = '', cls = '') => `<label class="${cls}">${label}<input class="in" name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
-const contactFields = t => field('name', 'Business name', t.name, 'text', 'required') + field('contact', 'Contact person', t.contact) + field('phone', 'Phone', t.phone, 'tel') + field('email', 'Email', t.email, 'email')
+const contactFields = t => field('name', 'Entity Name (typed exactly at sign in)', t.name, 'text', 'required maxlength="100"') + field('contact', 'Contact person', t.contact) + field('phone', 'Phone', t.phone, 'tel') + field('email', 'Email', t.email, 'email')
   + field('address', 'Billing address', t.address, 'text', '', 'full') + field('gstin', 'GSTIN', t.gstin, 'text', 'maxlength="15"') + field('notes', 'Private notes', t.notes);
 const values = form => Object.fromEntries(new FormData(form));
 
 function openOnboard() {
-  dialog('Onboard new tenant', 'A random TEID is generated. Activate the tenant in the next step.', `
+  dialog('Onboard new tenant', 'Users sign in with the Entity Name, exactly as typed here. Activate the tenant in the next step.', `
     <form id="of"><div class="grid">
       ${contactFields({})}
       <label>Data<select class="in" name="source"><option value="new">New, empty sheet</option><option value="old">Use an existing inventory sheet</option></select></label>
@@ -212,7 +212,7 @@ function openOnboard() {
     const r = await run($('#osave'), 'p.onboard', { item }, '', $('#oerr'));
     if (!r) return;
     openTenant(r.teid, old ? 'Tenant created with the existing sheet. Logins stay as they were.'
-      : `Tenant created. Give them: TEID <b>${esc(r.teid)}</b>, username <b>${esc(item.adminUsername.toLowerCase())}</b>, password <b>${esc(item.adminPassword)}</b>. The password is not shown again.`);
+      : `Tenant created. Give them: Entity Name <b>${esc(r.name)}</b>, username <b>${esc(item.adminUsername.toLowerCase())}</b>, password <b>${esc(item.adminPassword)}</b>. The password is not shown again.`);
   };
 }
 
@@ -221,7 +221,7 @@ function openTenant(teid, note) {
   const today = S.data.today, set = S.data.settings;
   const startDefault = t.sub.allowed && t.sub.state !== 'Demo' && t.expiresOn >= today ? addDays(t.expiresOn, 1) : today;
   const invoices = S.data.invoices.filter(i => i.teid === teid).reverse();
-  dialog(esc(t.name), `TEID ${esc(t.teid)}`, `
+  dialog(esc(t.name), 'Tenant', `
     ${note ? `<p class="note">${note}</p>` : ''}
     <div class="facts">
       <div><span>Status</span>${badge(t.sub.state)}</div><div><span>Package</span>${esc(tierName(t.tier))}${t.kind === 'Demo' ? ' (demo)' : ''}</div>
@@ -260,7 +260,7 @@ function openTenant(teid, note) {
     <div id="usage"><button class="btn sm" id="loadu">Show logins</button> <a class="btn sm" href="${esc(t.sheetUrl)}" target="_blank" rel="noopener">Open data sheet</a></div>
 
     <h3>Business details</h3>
-    <form id="df"><div class="grid">${contactFields(t)}</div><div class="err" id="derr" role="alert"></div><button class="btn" id="dsave">Save details</button></form>`);
+    <form id="df"><div class="grid">${contactFields(t)}</div><p class="muted small">If you change the Entity Name, tell this tenant: they must type the new name at their next sign in.</p><div class="err" id="derr" role="alert"></div><button class="btn" id="dsave">Save details</button></form>`);
 
   const af = $('#af'), el = af.elements;
   const endDate = () => {
@@ -369,7 +369,7 @@ function openInvoice(no) {
         <div><h1>${esc(s.sellerName || 'Add your business name in Settings')}</h1><div>${esc(s.sellerAddress)}</div><div>${esc([s.sellerPhone, s.sellerEmail].filter(Boolean).join(', '))}</div>${s.sellerGstin ? `<div>GSTIN: ${esc(s.sellerGstin)}</div>` : ''}</div>
         <div class="r"><h2>${i.taxRate ? 'Tax invoice' : 'Invoice'}</h2><div>${esc(no)}</div><div>${day(i.billedOn)}</div>${i.status === 'Cancelled' ? '<div class="state Cancelled">Cancelled</div>' : i.status === 'Paid' ? '<div class="state Paid">Paid</div>' : ''}</div>
       </div>
-      <div><b>Billed to</b><div>${esc(i.tenantName)} (TEID ${esc(teid)})</div><div>${esc(i.tenantAddress)}</div>${i.tenantGstin ? `<div>GSTIN: ${esc(i.tenantGstin)}</div>` : ''}</div>
+      <div><b>Billed to</b><div>${esc(i.tenantName)}</div><div>${esc(i.tenantAddress)}</div>${i.tenantGstin ? `<div>GSTIN: ${esc(i.tenantGstin)}</div>` : ''}</div>
       <table><thead><tr><th>Description</th><th>${s.sacCode ? 'SAC' : ''}</th><th class="r">Amount</th></tr></thead><tbody>
         <tr><td>${esc(i.description)}<div class="muted">${day(i.periodFrom)} to ${day(i.periodTo)}</div></td><td>${esc(s.sacCode)}</td><td class="r">${money(i.amount)}</td></tr>
         ${(taxRows || []).map(([n, r, v]) => line(`${n} @ ${r}%`, money(v))).join('')}
