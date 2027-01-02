@@ -627,11 +627,20 @@ const S = { token: null, user: null, listings: [], audit: [], settings: {}, list
   cust: { types: [], cat: '', txn: '', locality: '', configs: [], min: '', max: '', area: '', furn: '', sel: new Set() },
   act: '', skyAnimated: false, lastView: '', enquiries: null, team: [], enqf: { tab: 'open', q: '', who: '' }, av: { type: '', txn: '', cat: '', mgr: '', q: '', sort: 'new' } };
 
+/* On-screen actions, for the activity log. They ride along with the next request. */
+const events = [];
+let flushTimer;
+function track(a, d = '') {
+  if (DEMO || !S.token) return;
+  events.push({ a, d });
+  clearTimeout(flushTimer); flushTimer = setTimeout(() => { if (events.length && S.token) api('track').catch(() => {}); }, 10000);
+}
+addEventListener('pagehide', () => { if (events.length && S.token) navigator.sendBeacon(API_URL, JSON.stringify({ action: 'track', token: S.token, events: events.splice(0) })); });
 async function api(action, data = {}) {
   if (DEMO) return Mock.call(action, data, S.token);
   let res;
   try {
-    res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...data }) });
+    res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...(events.length ? { events: events.splice(0) } : {}), ...data }) });
   } catch (e) { const er = new Error('Cannot reach the server. Check your internet connection.'); er.code = 'NETWORK'; throw er; }
   let j; try { j = await res.json(); } catch (e) { const er = new Error('The server sent an unreadable response. Check the Web App deployment.'); er.code = 'BADRESP'; throw er; }
   if (!j.ok) { const er = new Error(j.error || 'Something went wrong.'); er.code = j.code === 'SUBSCRIPTION' && action !== 'login' ? 'AUTH' : j.code; throw er; }
@@ -645,6 +654,7 @@ function toast(msg, bad) {
 
 /* ======================= AUTH ======================= */
 function showLogin(msg) {
+  events.length = 0;
   $('#shell').classList.add('hidden'); $('#login').classList.remove('hidden');
   $('#lerr').textContent = msg || ''; $('#demoHint').classList.toggle('hidden', !DEMO);
   try { sessionStorage.removeItem('tok'); } catch (e) {}
@@ -696,7 +706,7 @@ function handleErr(e) {
 }
 
 /* ======================= NAV + RENDER ======================= */
-$$('.navbtn').forEach(b => b.onclick = () => { S.view = b.dataset.view; render(); window.scrollTo(0, 0); });
+$$('.navbtn').forEach(b => b.onclick = () => { S.view = b.dataset.view; track('view', S.view); render(); window.scrollTo(0, 0); });
 function render() {
   $$('.navbtn').forEach(b => b.setAttribute('aria-current', b.dataset.view === S.view ? 'page' : 'false'));
   const m = $('#main');
@@ -999,6 +1009,7 @@ $('#scrim').onclick = () => { closeDrawer(); closeModal(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawer(); closeModal(); } });
 
 function openForm(item) {
+  if (item && item.sn) track('openListing', '#' + item.sn);
   const L = S.lists, it = item || { status: 'Available', negotiable: false, managedBy: '', txn: 'Rent', type: 'Flat' };
   if (item && item.deleted) { toast('This listing is deleted. Restore it first.', true); return; }
   const isNew = !item;
@@ -1255,12 +1266,14 @@ async function openCatalogue(items) {
 }
 const blobOf = c => new Promise(r => c.toBlob(r, 'image/png'));
 async function downloadAll() {
+  track('downloadImage', CAT.items.length + ' listings');
   for (let i = 0; i < CAT.canvases.length; i++) {
     const b = await blobOf(CAT.canvases[i]), a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = `available-properties-${new Date().toISOString().slice(0, 10)}-${i + 1}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 }
 async function shareWA() {
+  track('shareImage', CAT.items.length + ' listings');
   const st = S.settings, text = `${st.businessName || 'Available properties'}: ${CAT.items.length} available propert${CAT.items.length === 1 ? 'y' : 'ies'}.${st.phone ? ' Call ' + st.phone + '.' : ''}`;
   try {
     const files = await Promise.all(CAT.canvases.map(async (c, i) => new File([await blobOf(c)], `available-properties-${i + 1}.png`, { type: 'image/png' })));
@@ -1396,7 +1409,7 @@ const needsConfirm = () => live().filter(l => l.status === 'Available' && daysSi
 async function act(action, data, done) {
   try { await api(action, data); toast(done); await refresh(); return true; } catch (e) { handleErr(e); return false; }
 }
-function askOwner(l) { openWA((isVia(l) && l.agentPhone) || l.ownerPhone, `Hello, is ${l.title} still available at ${price(l.price, l.txn)}?`); }
+function askOwner(l) { track('askOwner', '#' + l.sn + ' ' + l.title); openWA((isVia(l) && l.agentPhone) || l.ownerPhone, `Hello, is ${l.title} still available at ${price(l.price, l.txn)}?`); }
 
 /* ----- shared rows + buttons ----- */
 const enqRow = q => {
@@ -1420,7 +1433,7 @@ function bindCrm(root) {
   $$('[data-enq]', root).forEach(b => b.onclick = () => openEnquiry(enqBy(b.dataset.enq)));
   $$('[data-addenq]', root).forEach(b => b.onclick = () => openEnquiry());
   $$('[data-matches]', root).forEach(b => b.onclick = () => showMatches(enqBy(b.dataset.matches)));
-  $$('[data-wa]', root).forEach(b => b.onclick = () => { const q = enqBy(b.dataset.wa); openWA(q.phone, `Hello ${q.name},`); });
+  $$('[data-wa]', root).forEach(b => b.onclick = () => { const q = enqBy(b.dataset.wa); track('whatsapp', 'Enquiry #' + q.id); openWA(q.phone, `Hello ${q.name},`); });
   $$('[data-confirm]', root).forEach(b => b.onclick = () => act('confirm', { sn: +b.dataset.confirm }, 'Marked as confirmed'));
   $$('[data-ask]', root).forEach(b => b.onclick = () => askOwner(listingBy(b.dataset.ask)));
   $$('[data-renew]', root).forEach(b => b.onclick = () => renewModal(listingBy(b.dataset.renew)));
@@ -1441,7 +1454,7 @@ function showMatches(q) {
     <footer><button class="btn" id="mimg">${ICON.img} Create image</button><button class="btn primary" id="msend">${ICON.wa} Send list on WhatsApp</button></footer>`);
   $('#mclose').onclick = closeModal;
   $('#mimg').onclick = () => openCatalogue(rows);
-  $('#msend').onclick = () => openWA(q.phone, `Hello ${q.name},\nThese match what you are looking for:\n` +
+  $('#msend').onclick = () => track('whatsapp', 'Matches for enquiry #' + q.id) || openWA(q.phone, `Hello ${q.name},\nThese match what you are looking for:\n` +
     rows.slice(0, 10).map((l, i) => `${i + 1}. ${l.config || l.type} for ${l.txn.toLowerCase()}, ${st.showBuilding === 'No' ? '' : l.building + ', '}${l.locality}${l.category ? ' (' + l.category + ')' : ''}: ${price(l.price, l.txn)}`).join('\n') +
     `\n\n${[st.agentName || st.businessName, st.phone].filter(Boolean).join(', ')}`);
 }
@@ -1675,7 +1688,7 @@ function setLook(v) {
   $$('[data-look]').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === v));
   if (S.user && S.view === 'dashboard' && S.token) render();   // heading and legend differ
 }
-$$('[data-look]').forEach(b => b.onclick = () => { try { localStorage.setItem('lookChoice', b.dataset.look); } catch (e) {} setLook(b.dataset.look); });
+$$('[data-look]').forEach(b => b.onclick = () => { track('design', b.dataset.look); try { localStorage.setItem('lookChoice', b.dataset.look); } catch (e) {} setLook(b.dataset.look); });
 setLook(LOOK);
 
 /* ======================= START ======================= */
