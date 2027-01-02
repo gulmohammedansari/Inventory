@@ -67,6 +67,15 @@ dialog::backdrop{background:rgba(12,27,38,.55)}
   table.cards td{border:0;padding:3px 12px;display:flex;justify-content:space-between;gap:12px;text-align:right;overflow-wrap:anywhere}
   table.cards td::before{content:attr(data-l);color:var(--ink2);font-size:13px;text-align:left}
 }
+header.top button.unseen::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+.release{margin-bottom:12px;max-width:820px}
+.release h2{margin-bottom:2px}
+.release ul{list-style:none;padding:0;margin:12px 0 0}
+.release li{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.release li span{font-size:12.5px;font-weight:600;color:var(--ink2);padding-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chips .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
+@media(max-width:700px){.release li{grid-template-columns:1fr;gap:0}}
 textarea.in{resize:vertical;min-height:150px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left;color:inherit}
@@ -111,7 +120,7 @@ details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
 
 <div id="app" class="hidden">
   <header class="top"><b>Platform admin</b>
-    <button data-tab="dashboard">Dashboard</button><button data-tab="tenants">Tenants</button><button data-tab="activity">Activity</button><button data-tab="invoices">Invoices</button><button data-tab="packages">Packages</button><button data-tab="settings">Settings</button>
+    <button data-tab="dashboard">Dashboard</button><button data-tab="tenants">Tenants</button><button data-tab="activity">Activity</button><button data-tab="invoices">Invoices</button><button data-tab="packages">Packages</button><button data-tab="whatsnew">What's New</button><button data-tab="settings">Settings</button>
     <button class="right" id="theme"></button><button id="out">Sign out</button>
   </header>
   <main id="main"></main>
@@ -171,6 +180,7 @@ function signedOut(msg) {
 }
 async function load() {
   S.data = await api('p.bootstrap');
+  await syncNews();
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); render();
 }
 /* Runs one change, reloads, reports. Errors stay next to the button that caused them. */
@@ -192,7 +202,8 @@ $$('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; track('
 
 function render() {
   $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab));
-  ({ dashboard: viewDashboard, activity: viewActivity, tenants: viewTenants, invoices: viewInvoices, packages: viewPackages, settings: viewSettings })[S.tab]();
+  ({ dashboard: viewDashboard, activity: viewActivity, tenants: viewTenants, invoices: viewInvoices, packages: viewPackages, whatsnew: viewWhatsNew, settings: viewSettings })[S.tab]();
+  markNews();
 }
 const tierName = code => (S.data.packages.find(p => p.code === code) || {}).name || code || '—';
 
@@ -542,6 +553,103 @@ function viewPackages() {
     </div><div class="err" role="alert"></div><button class="btn primary">${p.code ? 'Save' : 'Add package'}</button></form>`;
   $('#main').innerHTML = `<div class="head"><h1>Packages</h1></div><p class="muted">A change applies to tenants from their next activation or renewal.</p>${S.data.packages.map(form).join('')}<h2 style="margin:20px 0 10px">New package</h2>${form({})}`;
   $$('.pk').forEach(f => f.onsubmit = e => { e.preventDefault(); run($('button', f), 'p.package', { item: values(f) }, 'Package saved', $('.err', f)); });
+}
+
+/* ---------- what's new ---------- */
+/* The update log, kept in two places:
+   1. RELEASES below, shipped with this page.
+   2. The WhatsNew tab of the master sheet, which this screen shows, edits and deletes.
+   At sign-in, entries in RELEASES that the sheet has not had yet are copied into it.
+
+   FOR WHOEVER CHANGES THE CODE: with every new feature or bug fix, add an entry at the TOP with a new key.
+   Areas: 'Tenant app', 'Admin panel', 'Both'. Start a bug fix with "Fixed:".
+   Changing an entry that was already copied does nothing: add a new one. */
+const RELEASES = [
+  { key: '3.3', version: '3.3', date: '2027-01-02', title: 'Update notes that log themselves', items: [
+    ['Admin panel', 'Add, edit and delete update notes. They are kept in the master sheet.'],
+    ['Admin panel', 'Notes that come with a new version are added automatically at sign-in.'],
+  ] },
+  { key: '3.2', version: '3.2', date: '2027-01-02', title: 'Easier sign in, Hindi and an update log', items: [
+    ['Tenant app', 'Choose English or Hindi. Each device remembers the choice.'],
+    ['Tenant app', 'Show or hide the password while signing in.'],
+    ['Tenant app', 'Remember me keeps the Entity Name, username and password on that device.'],
+    ['Admin panel', 'What\u2019s New tab with the history of updates.'],
+  ] },
+  { key: '3.1', version: '3.1', date: '2027-01-02', title: 'Analytics, activity log and expiry emails', items: [
+    ['Admin panel', 'Dashboard with tenant status, billing, new tenants, usage and a Needs attention list.'],
+    ['Admin panel', 'Dark mode.'],
+    ['Both', 'Activity log of actions in the app and the admin panel, with filters and CSV export.'],
+    ['Admin panel', 'Plan expiry emails to tenants, by hand or as automatic reminders.'],
+    ['Admin panel', 'Website field, shown on invoices and in the subscription-ended message.'],
+  ] },
+  { key: '3.0', version: '3.0', date: '', title: 'Many businesses on one system', items: [
+    ['Tenant app', 'Sign in with Entity Name, username and password. Each business has its own data.'],
+    ['Admin panel', 'Onboard tenants and set packages, activation and deactivation dates.'],
+    ['Admin panel', 'Demo and grace periods, suspension, and invoices you can save as PDF.'],
+  ] },
+  { key: 'start', version: '', date: '', title: 'The inventory app', items: [
+    ['Tenant app', 'Listings with add, change and delete history, and daily, weekly and monthly dashboards.'],
+    ['Tenant app', 'Available tab, customer filters and images of available listings to share.'],
+    ['Tenant app', 'Staff logins and password change, enquiries, follow-ups, deals and commission.'],
+    ['Tenant app', 'Classic and New designs, and a layout that works on phones.'],
+  ] },
+];
+const AREAS = ['Tenant app', 'Admin panel', 'Both'];
+/* With an older Apps Script there is nothing on the server: show the built-in list, read only */
+const stored = () => !!S.data.releases;
+const releases = () => S.data.releases || RELEASES.map(r => ({ ...r, id: 0 }));
+async function syncNews() {
+  if (!stored()) return;
+  const have = S.data.releaseKeys || [];
+  const fresh = RELEASES.filter(r => !have.includes(r.key));
+  if (!fresh.length) return;
+  // oldest first, so that entries of the same date keep their order
+  try { const r = await api('p.syncReleases', { items: [...fresh].reverse() }); S.data.releases = r.releases; S.data.releaseKeys = r.releaseKeys; }
+  catch (e) {}                       // tried again at the next reload
+}
+const latestNews = () => String(Math.max(0, ...releases().map(r => r.id)));
+const seenNews = () => { try { return Number(localStorage.getItem('adminSeenNews')) || 0; } catch (e) { return 0; } };
+function markNews() { $('[data-tab="whatsnew"]').classList.toggle('unseen', Number(latestNews()) > seenNews()); }
+let newsArea = '';
+function viewWhatsNew() {
+  try { localStorage.setItem('adminSeenNews', latestNews()); } catch (e) {}
+  const shown = releases().map(r => ({ ...r, items: r.items.filter(([a]) => !newsArea || a === newsArea || a === 'Both') })).filter(r => r.items.length);
+  $('#main').innerHTML = `<div class="head"><h1>What's New</h1>${stored() ? '<button class="btn primary" id="newrel">Add update</button>' : ''}</div>
+    ${stored() ? '' : '<p class="note" style="margin-bottom:14px">This is the list built into the page. To save and edit updates, paste the new Code.gs and Platform.gs, then deploy a new version.</p>'}
+    <div class="chips" role="group" aria-label="Show updates for">${[['', 'Everything'], ['Tenant app', 'Tenant app'], ['Admin panel', 'Admin panel']].map(([v, n]) => `<button class="btn sm" data-area="${v}" aria-pressed="${newsArea === v}">${n}</button>`).join('')}</div>
+    ${shown.length ? shown.map(r => `<section class="panel release"><h2>${r.version ? 'Version ' + esc(r.version) + ': ' : ''}${esc(r.title)}</h2>
+      ${r.date ? `<div class="muted small">${new Date(r.date + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</div>` : ''}
+      <ul>${r.items.map(([a, t]) => { const fix = /^fixed:\s*/i.test(t); return `<li><span>${a === 'Both' ? 'App and admin' : esc(a)}</span><div>${fix ? '<b class="state Grace">Fix</b> ' : ''}${esc(fix ? t.replace(/^fixed:\s*/i, '') : t)}</div></li>`; }).join('')}</ul>
+      <div class="row ${stored() ? '' : 'hidden'}" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-editrel="${r.id}">Edit</button><button class="btn sm danger" data-delrel="${r.id}">Delete</button></div></section>`).join('')
+    : '<div class="empty">No updates to show.</div>'}`;
+  $$('[data-area]').forEach(b => b.onclick = () => { newsArea = b.dataset.area; viewWhatsNew(); });
+  if ($('#newrel')) $('#newrel').onclick = () => openRelease();
+  $$('[data-editrel]').forEach(b => b.onclick = () => openRelease(releases().find(r => r.id === Number(b.dataset.editrel))));
+  $$('[data-delrel]').forEach(b => b.onclick = () => {
+    const r = releases().find(x => x.id === Number(b.dataset.delrel));
+    if (confirm(`Delete "${r.title}" from What's New?`)) run(b, 'p.removeRelease', { id: r.id }, 'Update deleted');
+  });
+}
+/* One line per change, each starting with where it applies */
+function openRelease(r) {
+  const text = r ? r.items.map(([a, t]) => a + ': ' + t).join('\n') : '';
+  dialog(r ? 'Edit update' : 'Add update', "What's New", `<form id="relf"><div class="grid">
+      ${field('title', 'Title', r ? r.title : '', 'text', 'required maxlength="120"', 'full')}
+      ${field('version', 'Version (optional)', r ? r.version : '', 'text', 'maxlength="20"')}
+      ${field('date', 'Date', r ? r.date : S.data.today, 'date')}
+      <label class="full">Changes, one on each line<textarea class="in" name="items" placeholder="Tenant app: Photos can be added to a listing.&#10;Admin panel: Renewal forecast on the Dashboard." required>${esc(text)}</textarea></label>
+    </div><p class="muted small">Start a line with ${AREAS.map(a => `<b>${a}:</b>`).join(', ')}. A line without one counts as Both. Start the text of a bug fix with <b>Fixed:</b>.</p>
+    <div class="err" id="relerr" role="alert"></div><button class="btn primary" id="relsave">${r ? 'Save changes' : 'Add update'}</button></form>`);
+  $('#relf').onsubmit = async e => {
+    e.preventDefault();
+    const v = values(e.target);
+    const items = v.items.split('\n').map(line => {
+      const m = line.match(/^\s*(tenant app|admin panel|both)\s*:\s*(.*)$/i);
+      return m ? [AREAS.find(a => a.toLowerCase() === m[1].toLowerCase()), m[2].trim()] : ['Both', line.trim()];
+    }).filter(i => i[1]);
+    const item = { id: r ? r.id : '', title: v.title, version: v.version, date: v.date, items };
+    if (await run($('#relsave'), 'p.release', { item }, r ? 'Update saved' : 'Update added', $('#relerr'))) $('#dlg').close();
+  };
 }
 
 /* ---------- settings ---------- */
