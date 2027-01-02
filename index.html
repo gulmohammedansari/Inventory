@@ -344,6 +344,16 @@ a.btn{text-decoration:none;color:inherit}
 .av-mgr button:hover{background:rgba(255,255,255,.07)}
 .av-mgr button[aria-pressed="true"]{background:var(--marigold);border-color:var(--marigold);color:#1B1300}
 @media(max-width:700px){.av-mgr{grid-template-columns:1fr 1fr}.av-mgr-t{grid-column:1/-1}}
+/* language switch + password peek */
+.pwwrap{position:relative}
+.pwwrap .in{padding-right:84px}
+.pwshow{position:absolute;right:4px;top:4px;bottom:4px;min-width:72px;border:0;background:none;font-size:12.5px;font-weight:700;color:var(--ink2);border-radius:6px}
+.looktop{gap:8px;flex-wrap:wrap}
+.who .langsw{margin-bottom:6px}
+html[lang="hi"] *{letter-spacing:normal!important}
+.remember{display:flex;align-items:center;gap:9px;font-weight:600;cursor:pointer;min-height:32px}
+.remember input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--marigold)}
+.remember-note{margin:0 0 14px 27px!important;font-size:12.5px;color:var(--ink2)}
 </style>
 <style id="skin">
 /* =====================================================================
@@ -526,8 +536,11 @@ document.getElementById('skin').disabled = LOOK === 'classic';
     <p class="muted">Sign in to manage your listings.</p>
     <div class="field"><label for="lt">Entity Name</label><input class="in" id="lt" name="entity" autocomplete="organization" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100" required></div>
     <div class="field"><label for="lu">Username</label><input class="in" id="lu" name="username" autocomplete="username" required></div>
-    <div class="field"><label for="lp">Password</label><input class="in" id="lp" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="lp">Password</label><div class="pwwrap"><input class="in" id="lp" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button type="button" class="pwshow" id="lpshow" aria-pressed="false" aria-controls="lp" aria-label="Show password">Show</button></div></div>
+    <label class="remember"><input type="checkbox" id="lrem"> <span>Remember me on this device</span></label>
+    <p class="remember-note">Do not tick this on a shared computer or phone.</p>
     <div class="err" id="lerr" role="alert"></div>
+    <div style="margin-bottom:12px"><span data-no-i18n>Language / भाषा: </span><span class="looksw langsw" data-no-i18n role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></span></div>
     <div style="margin-bottom:14px">Design: <span class="looksw" role="group" aria-label="Design"><button type="button" data-look="classic">Classic</button><button type="button" data-look="new">New</button></span></div>
     <button class="btn primary" style="width:100%;justify-content:center" id="lbtn">Sign in</button>
     <div class="hint hidden" id="demoHint">Demo logins: <b>admin / admin123</b> (full access) or <b>staff / staff123</b> (no address, owner or commission).</div>
@@ -546,9 +559,9 @@ document.getElementById('skin').disabled = LOOK === 'classic';
     <button class="navbtn" data-view="activity"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Activity</span></button>
     <button class="navbtn" data-view="settings" id="navSettings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Settings</span></button>
     <div class="sp"></div>
-    <div class="who"><b id="whoName"></b><span id="whoRole" class="muted"></span><br><span class="looksw" role="group" aria-label="Design"><button type="button" data-look="classic">Classic</button><button type="button" data-look="new">New</button></span><br><button class="btn ghost sm" id="logout" style="color:var(--rail-ink);padding-left:0">Sign out</button></div>
+    <div class="who"><b id="whoName" data-no-i18n></b><span id="whoRole" class="muted"></span><br><span class="looksw langsw" data-no-i18n role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></span><br><span class="looksw" role="group" aria-label="Design"><button type="button" data-look="classic">Classic</button><button type="button" data-look="new">New</button></span><br><button class="btn ghost sm" id="logout" style="color:var(--rail-ink);padding-left:0">Sign out</button></div>
   </nav>
-  <div style="min-width:0"><div class="looktop"><span class="looksw" role="group" aria-label="Design"><button type="button" data-look="classic">Classic</button><button type="button" data-look="new">New</button></span></div><main class="main" id="main" aria-live="polite"></main></div>
+  <div style="min-width:0"><div class="looktop"><span class="looksw langsw" data-no-i18n role="group" aria-label="Language / भाषा"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="hi" lang="hi">हिन्दी</button></span><span class="looksw" role="group" aria-label="Design"><button type="button" data-look="classic">Classic</button><button type="button" data-look="new">New</button></span></div><main class="main" id="main" aria-live="polite"></main></div>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -556,6 +569,157 @@ document.getElementById('skin').disabled = LOOK === 'classic';
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div id="modalBox"></div></div>
 <div id="tip"></div>
 <div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ======================= LANGUAGE (English / Hindi) =======================
+   The app is written in English. In Hindi, text is swapped on screen only: saved data, shared
+   images and WhatsApp messages stay in English. To change a word, edit HI below. */
+let LANG = 'en'; try { LANG = localStorage.getItem('langChoice') === 'hi' ? 'hi' : 'en'; } catch (e) {}
+const locale = () => LANG === 'hi' ? 'hi-IN' : 'en-IN';
+const HI = { "Property Inventory": "प्रॉपर्टी इन्वेंटरी", "Sign in to manage your listings.": "अपनी लिस्टिंग संभालने के लिए साइन इन करें।", "Entity Name": "संस्था का नाम (Entity Name)", "Username": "यूज़रनेम", "Password": "पासवर्ड", "Show": "दिखाएँ", "Hide": "छिपाएँ", "Show password": "पासवर्ड दिखाएँ", "Remember me on this device": "इस डिवाइस पर मुझे याद रखें", "Do not tick this on a shared computer or phone.": "साझा कंप्यूटर या फ़ोन पर इसे टिक न करें।", "Design:": "डिज़ाइन:", "Design": "डिज़ाइन", "Classic": "क्लासिक", "New": "नया", "Sign in": "साइन इन करें", "Signing in": "साइन इन हो रहा है", "Sign out": "साइन आउट", "Demo logins:": "डेमो लॉगिन:", "(full access) or": "(पूरा एक्सेस) या", "(no address, owner or commission).": "(पता, मालिक और कमीशन नहीं दिखेगा)।", "Demo mode: sample data only, nothing is saved. Paste your Web App URL into API_URL at the top of this file to go live.": "डेमो मोड: केवल नमूना डेटा, कुछ भी सेव नहीं होता। लाइव करने के लिए इस फ़ाइल में ऊपर API_URL में अपना Web App URL डालें।", "Main": "मुख्य", "Inventory": "इन्वेंटरी", "Dashboard": "डैशबोर्ड", "Available": "उपलब्ध", "Enquiries": "पूछताछ", "Customers": "ग्राहक", "Deals": "सौदे", "Activity": "गतिविधि", "Settings": "सेटिंग्स", "Admin": "एडमिन", "Staff": "स्टाफ़", "Overview": "सारांश", "Period": "अवधि", "Daily": "दैनिक", "Weekly": "साप्ताहिक", "Monthly": "मासिक", "Add listing": "लिस्टिंग जोड़ें", "Inventory skyline": "इन्वेंटरी स्काईलाइन", "Each window is one listing. Select a window to open it.": "हर खिड़की एक लिस्टिंग है। खोलने के लिए खिड़की चुनें।", "On hold": "होल्ड पर", "On Hold": "होल्ड पर", "Sold or rented": "बिका या किराए पर गया", "Sold": "बिक गया", "Rented": "किराए पर गया", "Withdrawn": "वापस ली गई", "No listings yet. Add your first listing to light up a window.": "अभी कोई लिस्टिंग नहीं है। खिड़की रोशन करने के लिए पहली लिस्टिंग जोड़ें।", "No listings yet.": "अभी कोई लिस्टिंग नहीं है।", "Added": "जोड़ी गई", "Edited": "बदली गई", "Deleted": "हटाई गई", "Activity over time": "समय के साथ गतिविधि", "Added, closed and edited listings per period": "हर अवधि में जोड़ी, बंद और बदली गई लिस्टिंग", "Confirm with owner": "मालिक से पुष्टि करें", "Available right now": "अभी उपलब्ध", "View all": "सब देखें", "Rent": "किराया", "Sale": "बिक्री", "Flat": "फ़्लैट", "Shop": "दुकान", "Warehouse": "गोदाम", "Flats": "फ़्लैट", "Shops": "दुकानें", "Warehouses": "गोदाम", "Share these": "इन्हें शेयर करें", "Direct / Via": "डायरेक्ट / एजेंट द्वारा", "Direct or via": "डायरेक्ट या एजेंट द्वारा", "Direct-TMC": "डायरेक्ट-TMC", "Direct-GP": "डायरेक्ट-GP", "Via-TMC": "एजेंट द्वारा-TMC", "Via-GP": "एजेंट द्वारा-GP", "Direct": "डायरेक्ट", "All": "सभी", "Search building or locality": "बिल्डिंग या इलाका खोजें", "Search available listings": "उपलब्ध लिस्टिंग खोजें", "Property category": "प्रॉपर्टी श्रेणी", "All categories": "सभी श्रेणियाँ", "G.P Building": "G.P बिल्डिंग", "TMC Building": "TMC बिल्डिंग", "Sort by": "क्रम", "Newest first": "नई पहले", "Price: low to high": "कीमत: कम से ज़्यादा", "Price: high to low": "कीमत: ज़्यादा से कम", "Waiting longest": "सबसे पुरानी पहले", "Nothing available matches. Tap “All” or clear the search.": "कोई उपलब्ध लिस्टिंग नहीं मिली। “सभी” दबाएँ या खोज मिटाएँ।", "New this week": "इस हफ़्ते नई", "Details": "विवरण", "Share": "शेयर करें", "Final": "तय", "Negotiable": "मोलभाव हो सकता है", "Search building, title, locality, flat number": "बिल्डिंग, शीर्षक, इलाका, फ़्लैट नंबर खोजें", "Search listings": "लिस्टिंग खोजें", "Status": "स्थिति", "All statuses": "सभी स्थितियाँ", "Type": "प्रकार", "All types": "सभी प्रकार", "Rent or sale": "किराया या बिक्री", "Rent and sale": "किराया और बिक्री", "Managed by": "किसके पास", "Direct and via": "डायरेक्ट और एजेंट", "Show deleted": "हटाई गई दिखाएँ", "S/N": "क्रम", "Listing": "लिस्टिंग", "Locality": "इलाका", "Price": "कीमत", "Weeks old": "कितने हफ़्ते", "Updated": "अपडेट", "Restore": "वापस लाएँ", "No listings match these filters. Clear a filter or add a new listing.": "इन फ़िल्टर से कोई लिस्टिंग नहीं मिली। फ़िल्टर हटाएँ या नई लिस्टिंग जोड़ें।", "Restored": "वापस लाई गई", "Listing form": "लिस्टिंग फ़ॉर्म", "This listing is deleted. Restore it first.": "यह लिस्टिंग हटाई गई है। पहले इसे वापस लाएँ।", "Edit listing": "लिस्टिंग बदलें", "Close": "बंद करें", "Property": "प्रॉपर्टी", "Property type": "प्रॉपर्टी का प्रकार", "Select": "चुनें", "Agent name": "एजेंट का नाम", "Agent who holds this inventory": "जिस एजेंट के पास यह प्रॉपर्टी है", "Agent number": "एजेंट का नंबर", "10 digit mobile": "10 अंकों का मोबाइल नंबर", "Building name": "बिल्डिंग का नाम", "e.g. Sea Breeze Apartments": "जैसे Sea Breeze Apartments", "Locality (shown to customers)": "इलाका (ग्राहकों को दिखेगा)", "e.g. Byculla": "जैसे Byculla", "Flat number": "फ़्लैट नंबर", "e.g. 704": "जैसे 704", "Configuration": "कॉन्फ़िगरेशन", "Carpet area (sq ft)": "कार्पेट एरिया (वर्ग फ़ुट)", "Built-up area (sq ft)": "बिल्ट-अप एरिया (वर्ग फ़ुट)", "Floor": "मंज़िल", "e.g. 7 of 14": "जैसे 7 of 14", "Furnishing": "फ़र्निशिंग", "Unfurnished": "बिना फ़र्नीचर", "Semi-Furnished": "आंशिक फ़र्निश्ड", "Furnished": "पूरी तरह फ़र्निश्ड", "Listing title (optional)": "लिस्टिंग का शीर्षक (वैकल्पिक)", "Created automatically if left blank": "खाली छोड़ने पर अपने आप बनेगा", "Price and status": "कीमत और स्थिति", "Price (₹)": "कीमत (₹)", "Monthly rent or sale price": "मासिक किराया या बिक्री कीमत", "Price is": "कीमत", "Deposit (₹)": "डिपॉज़िट (₹)", "Deposit is": "डिपॉज़िट", "Closed on": "सौदा होने की तारीख", "Listed on": "लिस्ट करने की तारीख", "Rent agreement ends on": "किराया एग्रीमेंट ख़त्म होने की तारीख", "Admin only": "केवल एडमिन", "Address (never shared)": "पता (कभी शेयर नहीं होता)", "Full address": "पूरा पता", "Owner name": "मालिक का नाम", "Owner phone": "मालिक का फ़ोन", "Commission (₹)": "कमीशन (₹)", "Commission received (₹)": "मिला हुआ कमीशन (₹)", "Notes": "नोट्स", "Cancel": "रद्द करें", "Save changes": "बदलाव सेव करें", "Not yet confirmed with the owner.": "मालिक से अभी पुष्टि नहीं हुई है।", "Still available?": "अभी उपलब्ध है?", "Mark confirmed": "पुष्टि दर्ज करें", "Marked as confirmed": "पुष्टि दर्ज हो गई", "Saving": "सेव हो रहा है", "No changes to save": "सेव करने के लिए कोई बदलाव नहीं", "Listing added": "लिस्टिंग जोड़ी गई", "Changes saved": "बदलाव सेव हो गए", "Show filters": "फ़िल्टर दिखाएँ", "Hide filters": "फ़िल्टर छिपाएँ", "Filters": "फ़िल्टर", "Show customers only what is available today": "ग्राहकों को सिर्फ़ आज उपलब्ध प्रॉपर्टी दिखाएँ", "Any category": "कोई भी श्रेणी", "Any locality": "कोई भी इलाका", "Flat configuration": "फ़्लैट कॉन्फ़िगरेशन", "Budget (₹)": "बजट (₹)", "Min": "कम से कम", "Max": "ज़्यादा से ज़्यादा", "Minimum budget": "न्यूनतम बजट", "Maximum budget": "अधिकतम बजट", "Minimum carpet area (sq ft)": "न्यूनतम कार्पेट एरिया (वर्ग फ़ुट)", "Any": "कोई भी", "Clear filters": "फ़िल्टर हटाएँ", "Select the listings to include in the image.": "इमेज में शामिल करने के लिए लिस्टिंग चुनें।", "Select all": "सब चुनें", "Clear selection": "चयन हटाएँ", "Create image": "इमेज बनाएँ", "No available listing matches. Widen the budget or clear a filter.": "कोई उपलब्ध लिस्टिंग नहीं मिली। बजट बढ़ाएँ या फ़िल्टर हटाएँ।", "Customer image": "ग्राहक के लिए इमेज", "Preparing image": "इमेज बन रही है", "Download": "डाउनलोड करें", "Share on WhatsApp": "WhatsApp पर शेयर करें", "Image downloaded. Attach it in the WhatsApp chat.": "इमेज डाउनलोड हो गई। इसे WhatsApp चैट में जोड़ें।", "Logins": "लॉगिन", "Confirmed": "पुष्टि हुई", "Closed": "बंद", "Everything": "सब कुछ", "empty": "खाली", "No activity yet. Changes appear here as soon as someone adds or edits a listing.": "अभी कोई गतिविधि नहीं। लिस्टिंग जोड़ते या बदलते ही यहाँ दिखेगी।", "Change your password": "अपना पासवर्ड बदलें", "Current password": "मौजूदा पासवर्ड", "New password (8 characters or more)": "नया पासवर्ड (कम से कम 8 अक्षर)", "Type the new password again": "नया पासवर्ड दोबारा लिखें", "Change password": "पासवर्ड बदलें", "The two new passwords do not match.": "दोनों नए पासवर्ड मेल नहीं खाते।", "Password changed": "पासवर्ड बदल गया", "Details printed on shared images": "शेयर की जाने वाली इमेज पर छपने वाली जानकारी", "Business name": "व्यवसाय का नाम", "Phone number": "फ़ोन नंबर", "Tagline": "टैगलाइन", "Footer note": "नीचे का नोट", "Show building name on shared images": "शेयर की जाने वाली इमेज पर बिल्डिंग का नाम दिखाएँ", "Yes": "हाँ", "No": "नहीं", "Ask to confirm with owner after (weeks)": "इतने हफ़्ते बाद मालिक से पुष्टि करने को कहें", "Remind before a rent agreement ends (days)": "एग्रीमेंट ख़त्म होने से इतने दिन पहले याद दिलाएँ", "Save settings": "सेटिंग्स सेव करें", "Settings saved": "सेटिंग्स सेव हो गईं", "Team": "टीम", "Loading logins": "लॉगिन लोड हो रहे हैं", "No password yet": "अभी पासवर्ड नहीं", "You": "आप", "Reset password": "पासवर्ड रीसेट करें", "Make staff": "स्टाफ़ बनाएँ", "Make admin": "एडमिन बनाएँ", "Remove": "हटाएँ", "Add staff": "स्टाफ़ जोड़ें", "Access": "एक्सेस", "Temporary password (8 characters or more)": "अस्थायी पासवर्ड (कम से कम 8 अक्षर)", "Staff can add and edit listings. They cannot delete, or see address, owner or commission.": "स्टाफ़ लिस्टिंग जोड़ और बदल सकता है। वह हटा नहीं सकता और पता, मालिक या कमीशन नहीं देख सकता।", "Add login": "लॉगिन जोड़ें", "Login added": "लॉगिन जुड़ गया", "Access changed": "एक्सेस बदल गया", "Login removed": "लॉगिन हटा दिया गया", "Password reset": "पासवर्ड रीसेट हो गया", "Any property": "कोई भी प्रॉपर्टी", "to rent": "किराए के लिए", "to buy": "खरीदने के लिए", "No follow-up date": "फ़ॉलो-अप की तारीख नहीं", "Call": "कॉल करें", "Site visit": "साइट विज़िट", "Send options": "विकल्प भेजें", "Other": "अन्य", "Follow up": "फ़ॉलो-अप", "Update": "अपडेट करें", "Phone call": "फ़ोन कॉल", "Walk-in": "खुद आए", "Referral": "रेफ़रल", "Agent": "एजेंट", "Following up": "फ़ॉलो-अप जारी", "Visit planned": "विज़िट तय", "Won": "सौदा हुआ", "Lost": "सौदा नहीं हुआ", "None": "कोई नहीं", "Renewed": "रिन्यू हुआ", "List again": "फिर से लिस्ट करें", "Never confirmed": "कभी पुष्टि नहीं हुई", "Review": "देखें", "Listed again": "फिर से लिस्ट हो गई", "Agreement renewed": "एग्रीमेंट रिन्यू हुआ", "New agreement ends on": "नया एग्रीमेंट ख़त्म होने की तारीख", "Save new date": "नई तारीख सेव करें", "Agreement updated": "एग्रीमेंट अपडेट हो गया", "Above budget": "बजट से ज़्यादा", "Send list on WhatsApp": "WhatsApp पर सूची भेजें", "All customers": "सभी ग्राहक", "Customers you added or were assigned": "आपके जोड़े या आपको सौंपे गए ग्राहक", "Add enquiry": "पूछताछ जोड़ें", "Open": "खुली", "Due now": "अभी बाकी", "Search name, phone or locality": "नाम, फ़ोन या इलाका खोजें", "Search enquiries": "पूछताछ खोजें", "Assigned to": "किसे सौंपी", "Everyone": "सभी", "No enquiries here. Add one while the customer is on the call.": "यहाँ कोई पूछताछ नहीं है। ग्राहक कॉल पर हो तभी जोड़ लें।", "Customer name": "ग्राहक का नाम", "Looking for": "क्या चाहिए", "Follow-up": "फ़ॉलो-अप", "Next action": "अगला काम", "On date": "तारीख", "Came from": "कहाँ से आए", "Referred by": "किसने भेजा", "Delete": "हटाएँ", "Nothing available matches yet. You will see it here when something does.": "अभी कोई मेल खाती प्रॉपर्टी उपलब्ध नहीं। मिलते ही यहाँ दिखेगी।", "Enquiry added": "पूछताछ जुड़ गई", "Enquiry saved": "पूछताछ सेव हो गई", "Enquiry deleted": "पूछताछ हटा दी गई", "Deals and commission": "सौदे और कमीशन", "Only admins can see this": "यह केवल एडमिन देख सकते हैं", "Deals this month": "इस महीने के सौदे", "Commission this month": "इस महीने का कमीशन", "On deals closed this month": "इस महीने हुए सौदों पर", "Received": "मिला", "Still to collect": "अभी लेना बाकी", "Payments pending": "बाकी भुगतान", "Mark received": "मिल गया दर्ज करें", "Edit": "बदलें", "Nothing to collect.": "कुछ लेना बाकी नहीं।", "Last six months": "पिछले छह महीने", "Month": "महीना", "Commission": "कमीशन", "Agreements ending": "ख़त्म हो रहे एग्रीमेंट", "Payment recorded": "भुगतान दर्ज हुआ", "Today": "आज", "Calls and visits due": "आज के कॉल और विज़िट", "New listings match these customers": "नई लिस्टिंग इन ग्राहकों से मेल खाती हैं", "Rent agreements ending": "ख़त्म हो रहे किराया एग्रीमेंट", "Nothing due today.": "आज कुछ बाकी नहीं।", "Available by category": "श्रेणी के अनुसार उपलब्ध", "Not set": "तय नहीं", "Time to close": "सौदा होने में लगा समय", "To rent out": "किराए पर देने में", "To sell": "बेचने में", "No deals yet": "अभी कोई सौदा नहीं", "Deals by source": "स्रोत के अनुसार सौदे", "Via agent": "एजेंट द्वारा", "No deals closed yet.": "अभी कोई सौदा बंद नहीं हुआ।", "Customers asking for": "ग्राहक क्या माँग रहे हैं", "No locality noted yet.": "अभी कोई इलाका दर्ज नहीं।", "No budgets noted yet.": "अभी कोई बजट दर्ज नहीं।", "Rent up to ₹25k": "किराया ₹25k तक", "Rent ₹25k to 50k": "किराया ₹25k से 50k", "Rent above ₹50k": "किराया ₹50k से ऊपर", "Buy up to ₹50 L": "खरीद ₹50 लाख तक", "Buy ₹50 L to 1 Cr": "खरीद ₹50 लाख से 1 करोड़", "Buy above ₹1 Cr": "खरीद ₹1 करोड़ से ऊपर", "Deleted enquiry": "पूछताछ हटाई", "just now": "अभी-अभी", "building": "बिल्डिंग", "title": "शीर्षक", "type": "प्रकार", "txn": "किराया/बिक्री", "status": "स्थिति", "locality": "इलाका", "address": "पता", "flatNo": "फ़्लैट नंबर", "config": "कॉन्फ़िगरेशन", "area": "कार्पेट एरिया", "builtup": "बिल्ट-अप एरिया", "floor": "मंज़िल", "furnishing": "फ़र्निशिंग", "price": "कीमत", "deposit": "डिपॉज़िट", "depositTerm": "डिपॉज़िट शर्त", "negotiable": "मोलभाव", "managedBy": "किसके पास", "agent": "एजेंट", "agentPhone": "एजेंट नंबर", "ownerName": "मालिक का नाम", "ownerPhone": "मालिक का फ़ोन", "commission": "कमीशन", "commReceived": "मिला कमीशन", "notes": "नोट्स", "listed": "लिस्ट तारीख", "closed": "बंद तारीख", "category": "श्रेणी", "agreementEnd": "एग्रीमेंट समाप्ति", "Cannot reach the server. Check your internet connection.": "सर्वर से संपर्क नहीं हो पा रहा। इंटरनेट कनेक्शन जाँचें।", "The server sent an unreadable response. Check the Web App deployment.": "सर्वर से सही जवाब नहीं मिला। Web App डिप्लॉयमेंट जाँचें।", "Something went wrong.": "कुछ गड़बड़ हुई।", "Enter Entity Name, username and password.": "संस्था का नाम, यूज़रनेम और पासवर्ड भरें।", "Wrong Entity Name, username or password.": "संस्था का नाम, यूज़रनेम या पासवर्ड ग़लत है।", "Wrong username or password.": "यूज़रनेम या पासवर्ड ग़लत है।", "Too many attempts. Try again in 10 minutes.": "बहुत बार कोशिश हुई। 10 मिनट बाद फिर कोशिश करें।", "Please sign in.": "कृपया साइन इन करें।", "Please sign in again.": "कृपया दोबारा साइन इन करें।", "Session expired. Please sign in again.": "सेशन ख़त्म हो गया। कृपया दोबारा साइन इन करें।", "Your sign-in is no longer valid. Please sign in again.": "आपका साइन इन अब मान्य नहीं है। कृपया दोबारा साइन इन करें।", "Password must be at least 8 characters.": "पासवर्ड कम से कम 8 अक्षर का होना चाहिए।", "Password cannot start or end with a space.": "पासवर्ड के शुरू या आख़िर में खाली जगह नहीं हो सकती।", "Current password is wrong.": "मौजूदा पासवर्ड ग़लत है।", "Choose a password different from the current one.": "मौजूदा पासवर्ड से अलग पासवर्ड चुनें।", "Username: 3 to 30 characters, starting with a letter. Use letters, numbers, dot, dash or underscore.": "यूज़रनेम: 3 से 30 अक्षर, पहला अंग्रेज़ी अक्षर। अक्षर, अंक, डॉट, डैश या अंडरस्कोर इस्तेमाल करें।", "Username: 3 to 30 characters, starting with a letter.": "यूज़रनेम: 3 से 30 अक्षर, पहला अंग्रेज़ी अक्षर।", "That username already exists.": "यह यूज़रनेम पहले से है।", "You cannot do this to your own login. Use Change password, or ask another admin.": "यह आप अपने लॉगिन पर नहीं कर सकते। “पासवर्ड बदलें” इस्तेमाल करें या दूसरे एडमिन से कहें।", "That login cannot be changed.": "यह लॉगिन बदला नहीं जा सकता।", "Only an admin can do this.": "यह केवल एडमिन कर सकता है।", "Listing not found.": "लिस्टिंग नहीं मिली।", "Listing no longer exists.": "यह लिस्टिंग अब मौजूद नहीं है।", "That team member does not exist.": "यह टीम सदस्य मौजूद नहीं है।", "Only a rented listing has an agreement.": "एग्रीमेंट केवल किराए पर गई लिस्टिंग का होता है।", "Choose the new agreement end date.": "नया एग्रीमेंट ख़त्म होने की तारीख चुनें।", "This listing has no agreement waiting.": "इस लिस्टिंग का कोई एग्रीमेंट बाकी नहीं है।", "Customer name is required.": "ग्राहक का नाम ज़रूरी है।", "Enter a phone number with at least 10 digits.": "कम से कम 10 अंकों का फ़ोन नंबर भरें।", "Choose Rent or Sale.": "किराया या बिक्री चुनें।", "Choose a valid status.": "सही स्थिति चुनें।", "Budget must be a number.": "बजट अंकों में होना चाहिए।", "This number already has an open enquiry.": "इस नंबर की एक पूछताछ पहले से खुली है।", "Building name is required.": "बिल्डिंग का नाम ज़रूरी है।", "Locality is required (shown to customers).": "इलाका ज़रूरी है (ग्राहकों को दिखता है)।", "Choose a property type.": "प्रॉपर्टी का प्रकार चुनें।", "Price is required.": "कीमत ज़रूरी है।", "Choose Direct-TMC, Direct-GP, Via-TMC or Via-GP.": "Direct-TMC, Direct-GP, Via-TMC या Via-GP चुनें।", "Flat number is required for flats.": "फ़्लैट के लिए फ़्लैट नंबर ज़रूरी है।", "Agent name is required when managed Via an agent.": "एजेंट द्वारा होने पर एजेंट का नाम ज़रूरी है।", "Enter the agent's number (at least 10 digits).": "एजेंट का नंबर भरें (कम से कम 10 अंक)।", "Choose Final or Negotiable for the deposit.": "डिपॉज़िट के लिए तय या मोलभाव चुनें।", "Only a Sale listing can be marked Sold.": "केवल बिक्री वाली लिस्टिंग को “बिक गया” कर सकते हैं।", "Only a Rent listing can be marked Rented.": "केवल किराए वाली लिस्टिंग को “किराए पर गया” कर सकते हैं।", "Invalid furnishing.": "फ़र्निशिंग का विकल्प सही नहीं है।" };
+
+/* Sentences that carry a number, date or name */
+const HI_RULES = [
+  [/^Your plan has ended\. Grace access stops after (.+)\. Please renew\.$/, m => `आपका प्लान ख़त्म हो गया है। अतिरिक्त समय ${m[1]} के बाद बंद होगा। कृपया रिन्यू करें।`],
+  [/^Demo access until (.+)\.$/, m => `डेमो ${m[1]} तक है।`],
+  [/^Your plan ends today\. Please renew\.$/, () => 'आपका प्लान आज ख़त्म हो रहा है। कृपया रिन्यू करें।'],
+  [/^Your plan ends on (.+)\. Please renew\.$/, m => `आपका प्लान ${m[1]} को ख़त्म होगा। कृपया रिन्यू करें।`],
+  [/^(Your subscription starts on (\S+)\.|This account is suspended\.|This account is not activated yet\.|Your subscription has ended\.) Please contact (.+)$/, m =>
+    (m[2] ? `आपका सब्सक्रिप्शन ${m[2]} से शुरू होगा।` : /suspended/.test(m[1]) ? 'यह खाता निलंबित है।' : /activated/.test(m[1]) ? 'यह खाता अभी चालू नहीं हुआ है।' : 'आपका सब्सक्रिप्शन ख़त्म हो गया है।') + ' कृपया संपर्क करें: ' + m[3]],
+  [/^Your plan allows (\d+) logins\. .+$/, m => `आपके प्लान में ${m[1]} लॉगिन की सीमा है। कोई लॉगिन हटाएँ या प्लान बढ़ाएँ।`],
+  [/^Your plan allows (\d+) listings\. .+$/, m => `आपके प्लान में ${m[1]} लिस्टिंग की सीमा है। पुरानी हटाएँ या प्लान बढ़ाएँ।`],
+  [/^Invalid number for (\w+)\.$/, m => `${tr(m[1])} में सही संख्या भरें।`],
+  [/^Flat (.+) in (.+) is already listed for (rent|sale) \(#(\d+)\)\.$/, m => `${m[2]} का फ़्लैट ${m[1]} ${m[3] === 'rent' ? 'किराए' : 'बिक्री'} के लिए पहले से लिस्ट है (#${m[4]})।`],
+  [/^Listing #(\d+) is deleted\. Restore it first\.$/, m => `लिस्टिंग #${m[1]} हटाई गई है। पहले इसे वापस लाएँ।`],
+  [/^Your Apps Script is an older version\..*$/, () => 'Apps Script का पुराना वर्शन चल रहा है। नया Code.gs डालकर नया वर्शन डिप्लॉय करें।'],
+  [/^Delete "(.+)"\? You can restore it later from Show deleted\.$/, m => `"${m[1]}" हटाएँ? बाद में “हटाई गई दिखाएँ” से वापस ला सकते हैं।`],
+  [/^Save this listing anyway\?$/, () => 'फिर भी यह लिस्टिंग सेव करें?'],
+  [/^Save anyway\?$/, () => 'फिर भी सेव करें?'],
+  [/^Delete the enquiry from (.+)\?$/, m => `${m[1]} की पूछताछ हटाएँ?`],
+  [/^List "(.+)" again as available\? The earlier rent deal stays on record\.$/, m => `"${m[1]}" को फिर से उपलब्ध लिस्ट करें? पिछला किराया सौदा रिकॉर्ड में रहेगा।`],
+  [/^Make (\S+) (staff|admin)\?$/, m => `${m[1]} को ${m[2] === 'admin' ? 'एडमिन' : 'स्टाफ़'} बनाएँ?`],
+  [/^Remove the login "(.+)"\? .+$/, m => `लॉगिन "${m[1]}" हटाएँ? वह तुरंत साइन आउट हो जाएगा। उसके पुराने बदलाव गतिविधि में रहेंगे।`],
+  [/^Mark (.+) as received for "(.+)"\?$/, m => `"${m[2]}" के लिए ${m[1]} मिला हुआ दर्ज करें?`],
+  [/^Good (morning|afternoon|evening), (.+)$/, m => `${{ morning: 'सुप्रभात', afternoon: 'नमस्कार', evening: 'शुभ संध्या' }[m[1]]}, ${m[2]}`],
+  [/^(\d+) available across (\d+) buildings?$/, m => `${m[2]} बिल्डिंग में ${m[1]} उपलब्ध`],
+  [/^(Added|Edited|Sold or rented|Deleted) (today|this week|this month)$/, m => `${tr({ today: 'Today', 'this week': 'this week', 'this month': 'this month' }[m[2]])} ${tr(m[1])}`],
+  [/^Same as (yesterday|last week|last month)$/, m => `${tr(m[1])} जितना ही`],
+  [/^([+-]\d+) vs (yesterday|last week|last month)$/, m => `${tr(m[2])} से ${m[1]}`],
+  [/^this week$/, () => 'इस हफ़्ते'], [/^this month$/, () => 'इस महीने'],
+  [/^yesterday$/, () => 'कल'], [/^last week$/, () => 'पिछले हफ़्ते'], [/^last month$/, () => 'पिछले महीने'],
+  [/^No listing has gone (\d+) weeks without being confirmed\.$/, m => `कोई भी लिस्टिंग ${m[1]} हफ़्ते से बिना पुष्टि के नहीं है।`],
+  [/^(\d+) listings? (is|are) on hold\.$/, m => `${m[1]} लिस्टिंग होल्ड पर।`],
+  [/^Week of (.+)$/, m => `${m[1]} का हफ़्ता`],
+  [/^(Added|Sold or rented|Edited|Deleted) (\d+)$/, m => `${tr(m[1])} ${m[2]}`],
+  [/^(\d+)w old$/, m => `${m[1]} हफ़्ते पुरानी`],
+  [/^(Flat|Shop|Warehouse) for (rent|sale)$/, m => `${tr(m[1])} ${m[2] === 'rent' ? 'किराए' : 'बिक्री'} के लिए`],
+  [/^(\d+) weeks? listed$/, m => `${m[1]} हफ़्ते से लिस्ट`],
+  [/^(\d+) weeks listed, (.+)$/, m => `${m[1]} हफ़्ते से लिस्ट, ${tr(m[2])}`],
+  [/^Floor (.+)$/, m => `मंज़िल ${m[1]}`],
+  [/^Carpet ([\d,]+) sq ft$/, m => `कार्पेट ${m[1]} वर्ग फ़ुट`],
+  [/^Built-up ([\d,]+) sq ft$/, m => `बिल्ट-अप ${m[1]} वर्ग फ़ुट`],
+  [/^Deposit (₹[\d,]+)( \((final|negotiable)\))?$/, m => `डिपॉज़िट ${m[1]}${m[3] ? ' (' + (m[3] === 'final' ? 'तय' : 'मोलभाव हो सकता है') + ')' : ''}`],
+  [/^(₹[\d,.]+)\/mo$/, m => `${m[1]}/माह`],
+  [/^(₹[\d.]+) Cr$/, m => `${m[1]} करोड़`],
+  [/^(₹[\d.]+) L$/, m => `${m[1]} लाख`],
+  [/^(\d+) listings? ready to show$/, m => `${m[1]} लिस्टिंग दिखाने के लिए तैयार`],
+  [/^Showing (\d+) of (\d+)$/, m => `${m[2]} में से ${m[1]} दिख रही हैं`],
+  [/^Delete listing (\d+)$/, m => `लिस्टिंग ${m[1]} हटाएँ`],
+  [/^Edit listing #(\d+)$/, m => `लिस्टिंग #${m[1]} बदलें`],
+  [/^Owner confirmed on (.+)\.$/, m => `मालिक ने ${m[1]} को पुष्टि की।`],
+  [/^Waiting customers: (.+)$/, m => `इंतज़ार में ग्राहक: ${m[1]}`],
+  [/^Listing added\. (\d+) waiting customers? may want it\. See Today\.$/, m => `लिस्टिंग जोड़ी गई। इंतज़ार कर रहे ${m[1]} ग्राहक इसे चाह सकते हैं। “आज” देखें।`],
+  [/^(\d+) available$/, m => `${m[1]} उपलब्ध`],
+  [/^(\d+) selected$/, m => `${m[1]} चुनी गईं`],
+  [/^(\d+) listings? · (\d+) images?$/, m => `${m[1]} लिस्टिंग · ${m[2]} इमेज`],
+  [/^(\d+) min ago$/, m => `${m[1]} मिनट पहले`], [/^(\d+) h ago$/, m => `${m[1]} घंटे पहले`], [/^(\d+) d ago$/, m => `${m[1]} दिन पहले`],
+  [/^by (.+)$/, m => `${m[1]} द्वारा`],
+  [/^→ (.+)$/, m => `→ ${tr(m[1])}`],
+  [/^(\w+):$/, m => HI[m[1]] ? HI[m[1]] + ':' : null],
+  [/^New password for (.+)$/, m => `${m[1]} का नया पासवर्ड`],
+  [/^(.+) overdue by (\d+) days?$/, m => `${tr(m[1])} ${m[2]} दिन से बाकी`],
+  [/^(Call|Site visit|Send options|Other|Follow up) today$/, m => `आज ${tr(m[1])}`],
+  [/^(Call|Site visit|Send options|Other|Follow up) on (.+)$/, m => `${m[2]} को ${tr(m[1])}`],
+  [/^up to (.+)$/, m => `${tr(m[1])} तक`],
+  [/^(\d+) match(es)?$/, m => `${m[1]} मेल`],
+  [/^Agreement ended (\d+) days? ago$/, m => `एग्रीमेंट ${m[1]} दिन पहले ख़त्म हुआ`],
+  [/^Agreement ends in (\d+) days?$/, m => `एग्रीमेंट ${m[1]} दिन में ख़त्म होगा`],
+  [/^Confirmed (\d+) days ago$/, m => `${m[1]} दिन पहले पुष्टि हुई`],
+  [/^Matches for (.+)$/, m => `${m[1]} के लिए मेल खाती प्रॉपर्टी`],
+  [/^(\d+) available listings? match right now\.$/, m => `अभी ${m[1]} उपलब्ध लिस्टिंग मेल खाती हैं।`],
+  [/^(\d+) deals? in all$/, m => `कुल ${m[1]} सौदे`],
+  [/^(\d+) deals?$/, m => `${m[1]} सौदे`],
+  [/^(\d+) closed deals? with no commission entered\. .+$/, m => `${m[1]} बंद सौदों में कमीशन दर्ज नहीं है। जोड़ने के लिए लिस्टिंग खोलें।`],
+  [/^(Sold|Rented) (\d.+)$/, m => `${tr(m[1])} ${m[2]}`],
+  [/^(.+) of (₹.+)$/, m => `${m[2]} में से ${m[1]}`],
+  [/^None in the next (\d+) days\.$/, m => `अगले ${m[1]} दिनों में कोई नहीं।`],
+  [/^(Calls and visits due|New listings match these customers|Rent agreements ending) \((\d+)\)$/, m => `${tr(m[1])} (${m[2]})`],
+  [/^(\d+) days$/, m => `${m[1]} दिन`],
+  /* Activity history */
+  [/^Added (staff|admin) login: (.+)$/, m => `${m[1] === 'admin' ? 'एडमिन' : 'स्टाफ़'} लॉगिन जोड़ा: ${m[2]}`],
+  [/^Changed own password$/, () => 'अपना पासवर्ड बदला'],
+  [/^Reset password for (.+)$/, m => `${m[1]} का पासवर्ड रीसेट किया`],
+  [/^Made (\S+) (staff|admin)$/, m => `${m[1]} को ${m[2] === 'admin' ? 'एडमिन' : 'स्टाफ़'} बनाया`],
+  [/^Removed login: (.+)$/, m => `लॉगिन हटाया: ${m[1]}`],
+  [/^Updated settings$/, () => 'सेटिंग्स बदलीं'],
+  [/^Marked (Sold|Rented) — (.+)$/, m => `${tr(m[1])} दर्ज: ${m[2]}`],
+  [/^Re-opened \((.+)\) — (.+)$/, m => `दोबारा खोली (${tr(m[1])}): ${m[2]}`],
+  [/^Edited ([\w, ]+) — (.+)$/, m => `बदलाव (${m[1].split(', ').map(tr).join(', ')}): ${m[2]}`],
+  [/^Listed again after rent: (.+)$/, m => `किराए के बाद फिर लिस्ट की: ${m[1]}`],
+  [/^Agreement renewed(?: to (\S+))?: (.+)$/, m => `एग्रीमेंट रिन्यू${m[1] ? ' (' + m[1] + ' तक)' : ''}: ${m[2]}`],
+  [/^Confirmed still available: (.+)$/, m => `उपलब्ध होने की पुष्टि: ${m[1]}`],
+  [/^(New|Updated) enquiry: (.+?)( \((.+)\))?$/, m => `${m[1] === 'New' ? 'नई पूछताछ' : 'पूछताछ अपडेट'}: ${m[2]}${m[4] ? ' (' + tr(m[4]) + ')' : ''}`],
+  [/^Deleted enquiry: (.+)$/, m => `पूछताछ हटाई: ${m[1]}`],
+  [/^(Added|Deleted|Restored) (.+ (?:in|for) .+)$/, m => `${tr(m[1])}: ${m[2]}`],
+];
+
+/* Hindi for one piece of text; anything unknown (names, notes, places) is left as it is */
+function tr(text) {
+  const raw = String(text);
+  if (LANG !== 'hi') return raw;
+  const key = raw.replace(/\s+/g, ' ').trim();
+  if (!key) return raw;
+  let out = Object.prototype.hasOwnProperty.call(HI, key) ? HI[key] : null;
+  for (let i = 0; out === null && i < HI_RULES.length; i++) { const m = key.match(HI_RULES[i][0]); if (m) out = HI_RULES[i][1](m); }
+  if (out === null) for (const sep of [' · ', ', ']) {          // "Flat · Rent", "2 BHK, to rent, Mumbra"
+    if (!key.includes(sep)) continue;                          // never split 40,000
+    const parts = key.split(sep), done = parts.map(x => x ? tr(x) : x);
+    if (done.some((x, i) => x !== parts[i])) { out = done.join(sep).trim(); break; }
+  }
+  return out === null ? raw : raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
+}
+
+/* Watches the page and swaps text as screens are drawn; remembers the English to switch back */
+const ATTRS = ['placeholder', 'aria-label', 'title'];
+const seen = new WeakMap(), fromHi = new Map();
+function swap(node, key, now, write) {
+  let rec = seen.get(node); if (!rec) seen.set(node, rec = {});
+  let c = rec[key];
+  // code that copies a label and puts it back hands us Hindi: look up the English it came from
+  if (!c || c.shown !== now) c = rec[key] = { en: fromHi.get(now) ?? now, shown: now };
+  const want = tr(c.en);
+  if (want !== c.en) fromHi.set(want, c.en);
+  if (want !== now) { c.shown = want; write(want); }
+}
+function localise(n) {
+  if (n.nodeType === 3) {
+    if (n.parentElement && n.parentElement.closest('textarea,script,style,[data-no-i18n]')) return;
+    swap(n, 'text', n.nodeValue, v => { n.nodeValue = v; });
+    return;
+  }
+  if (n.nodeType !== 1 || n.matches('script,style,[data-no-i18n]')) return;
+  ATTRS.forEach(a => { if (n.hasAttribute(a)) swap(n, a, n.getAttribute(a), v => n.setAttribute(a, v)); });
+  // an option without a value would start sending the Hindi word: pin the English value first
+  if (n.tagName === 'OPTION' && !n.hasAttribute('value') && n.closest('select')) n.setAttribute('value', n.text);
+  n.childNodes.forEach(localise);
+}
+new MutationObserver(list => list.forEach(m => {
+  if (m.type === 'childList') m.addedNodes.forEach(x => { if (x.isConnected) localise(x); });
+  else localise(m.target);
+})).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+const askBrowser = window.confirm.bind(window);
+window.confirm = msg => askBrowser(String(msg).split('\n').map(tr).join('\n'));
+</script>
 
 <script>
 /* ======================= CONFIG ======================= */
@@ -603,7 +767,7 @@ const startOfWeek = d => { const x = startOfDay(d); x.setDate(x.getDate() - ((x.
 const startOfMonth = d => { const x = startOfDay(d); x.setDate(1); return x; };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x; };
-const fmtDate = v => v ? new Date(v).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '—';
+const fmtDate = v => v ? new Date(v).toLocaleDateString(locale(), {day:'2-digit', month:'short', year:'numeric'}) : '—';
 function ago(v) {
   const s = (Date.now() - new Date(v)) / 1000;
   if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago';
@@ -652,23 +816,88 @@ function toast(msg, bad) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), bad ? 5000 : 2600);
 }
 
+/* ======================= REMEMBER ME ======================= */
+/* Kept only when ticked. The password is stored encrypted, with a key the page can use but not read out. This stops
+   it showing as plain text in the browser's storage; anyone who can use this browser can still sign in with it. */
+const vault = (() => {
+  const wait = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  async function key() {
+    const o = indexedDB.open('pi-remember', 1); o.onupgradeneeded = () => o.result.createObjectStore('k');
+    const db = await wait(o), store = mode => db.transaction('k', mode).objectStore('k');
+    let k = await wait(store('readonly').get('key'));
+    if (!k) { k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); await wait(store('readwrite').put(k, 'key')); }
+    return k;
+  }
+  const read = () => { try { return JSON.parse(localStorage.getItem('remember')); } catch (e) { return null; } };
+  const write = v => { try { v ? localStorage.setItem('remember', JSON.stringify(v)) : localStorage.removeItem('remember'); } catch (e) {} };
+  return {
+    forget: () => write(null),
+    forgetPassword() { const v = read(); if (v) write({ entity: v.entity, username: v.username }); },
+    async save(entity, username, password) {
+      const v = { entity, username };
+      try {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(), new TextEncoder().encode(password));
+        v.iv = Array.from(iv); v.data = Array.from(new Uint8Array(data));
+      } catch (e) {}                 // no safe storage here: remember the names only
+      write(v);
+    },
+    async load() {
+      const v = read(); if (!v) return null;
+      let password = '';
+      try { if (v.data) password = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(v.iv) }, await key(), new Uint8Array(v.data))); } catch (e) {}
+      return { entity: v.entity, username: v.username, password };
+    },
+    has: () => !!read(),
+    matches: (entity, username) => { const v = read(); return !!v && v.entity === entity && String(v.username).toLowerCase() === String(username).toLowerCase(); },
+  };
+})();
+
+/* A saved password stays hidden: no Show button, and the first edit starts from an empty box */
+let savedPw = false;
+function useSaved(on) { savedPw = on; $('#lpshow').classList.toggle('hidden', on); }
+$('#lp').addEventListener('beforeinput', () => { if (savedPw) { $('#lp').value = ''; useSaved(false); } });
+$('#lp').addEventListener('input', () => { if (savedPw) useSaved(false); });
+$('#lrem').addEventListener('change', e => {
+  if (e.target.checked) return;
+  vault.forget(); if (savedPw) { $('#lp').value = ''; useSaved(false); }
+});
+async function fillRemembered() {
+  $('#lrem').checked = vault.has();
+  const v = await vault.load();
+  if (!v || $('#lp').value) return;          // never overwrite what someone has started typing
+  $('#lt').value = v.entity; $('#lu').value = v.username;
+  if (v.password) { peek(false); $('#lp').value = v.password; useSaved(true); }
+}
+
 /* ======================= AUTH ======================= */
+function peek(on) {
+  $('#lp').type = on ? 'text' : 'password';
+  const b = $('#lpshow'); b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', on);
+}
+$('#lpshow').onclick = () => { peek($('#lp').type === 'password'); $('#lp').focus(); };
 function showLogin(msg) {
-  events.length = 0;
+  events.length = 0; peek(false); $('#lp').value = ''; useSaved(false);
   $('#shell').classList.add('hidden'); $('#login').classList.remove('hidden');
   $('#lerr').textContent = msg || ''; $('#demoHint').classList.toggle('hidden', !DEMO);
   try { sessionStorage.removeItem('tok'); } catch (e) {}
   $('#subnote').classList.add('hidden');
   if (!$('#lt').value) { let id = ''; try { id = localStorage.getItem('entity') || ''; } catch (e) {} $('#lt').value = id || (DEMO ? 'Demo Entity' : ''); }
   S.token = null; S.view = 'dashboard'; S.lastView = '';
+  fillRemembered();
 }
 $('#loginForm').addEventListener('submit', async e => {
-  e.preventDefault(); const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Signing in';
+  e.preventDefault(); peek(false); const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Signing in';
   try {
-    const r = await api('login', { entity: $('#lt').value.trim(), username: $('#lu').value, password: $('#lp').value });
+    const who = { entity: $('#lt').value.trim(), username: $('#lu').value.trim(), password: $('#lp').value };
+    const r = await api('login', who);
+    if ($('#lrem').checked) await vault.save(who.entity, who.username, who.password); else vault.forget();
     S.token = r.token; try { sessionStorage.setItem('tok', r.token); localStorage.setItem('entity', $('#lt').value.trim()); } catch (e) {}
     await boot();
-  } catch (er) { $('#lerr').textContent = er.message; }
+  } catch (er) {
+    $('#lerr').textContent = er.message;
+    if (er.code === 'LOGIN' && savedPw) { vault.forgetPassword(); $('#lp').value = ''; useSaved(false); }   // it was changed elsewhere
+  }
   b.disabled = false; b.textContent = 'Sign in';
 });
 $('#logout').onclick = async () => { try { await api('logout'); } catch (e) {} showLogin(); };
@@ -720,9 +949,9 @@ const statusKey = s => String(s).replace(/\s/g, '');
 
 /* ======================= DASHBOARD ======================= */
 const PERIODS = {
-  day:   { n: 14, start: startOfDay,   step: (d, k) => addDays(d, k),      name: 'Today',      prev: 'yesterday',  lab: (d, i) => d.getDate() === 1 || i === 0 ? d.toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : String(d.getDate()) },
-  week:  { n: 12, start: startOfWeek,  step: (d, k) => addDays(d, 7 * k),  name: 'This week',  prev: 'last week',  lab: d => d.toLocaleDateString('en-IN', {day:'numeric', month:'short'}) },
-  month: { n: 12, start: startOfMonth, step: (d, k) => addMonths(d, k),    name: 'This month', prev: 'last month', lab: d => d.toLocaleDateString('en-IN', {month:'short'}) },
+  day:   { n: 14, start: startOfDay,   step: (d, k) => addDays(d, k),      name: 'Today',      prev: 'yesterday',  lab: (d, i) => d.getDate() === 1 || i === 0 ? d.toLocaleDateString(locale(), {day:'numeric', month:'short'}) : String(d.getDate()) },
+  week:  { n: 12, start: startOfWeek,  step: (d, k) => addDays(d, 7 * k),  name: 'This week',  prev: 'last week',  lab: d => d.toLocaleDateString(locale(), {day:'numeric', month:'short'}) },
+  month: { n: 12, start: startOfMonth, step: (d, k) => addMonths(d, k),    name: 'This month', prev: 'last month', lab: d => d.toLocaleDateString(locale(), {month:'short'}) },
 };
 function series(period) {
   const P = PERIODS[period], cur = P.start(new Date());
@@ -751,7 +980,7 @@ function viewDashboard(m) {
 
   m.innerHTML = `
   <div class="pagehead">
-    <div><div class="muted">${new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long'})}</div><h1>${LOOK === 'classic' ? greet + ', ' + esc(S.user.username) : 'Overview'}</h1></div>
+    <div><div class="muted">${new Date().toLocaleDateString(locale(), {weekday:'long', day:'numeric', month:'long'})}</div><h1>${LOOK === 'classic' ? greet + ', ' + esc(S.user.username) : 'Overview'}</h1></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <div class="seg" role="group" aria-label="Period">${['day','week','month'].map(p => `<button data-p="${p}" aria-pressed="${S.period === p}">${{day:'Daily',week:'Weekly',month:'Monthly'}[p]}</button>`).join('')}</div>
       <button class="btn primary" data-add>${ICON.plus} Add listing</button>
@@ -836,7 +1065,7 @@ function bindChartTips(sr, P) {
   const svg = $('#chart svg'); if (!svg) return;
   $$('rect[data-i]', svg).forEach(r => {
     r.onmousemove = e => { const i = +r.dataset.i, d = sr.starts[i];
-      const lbl = S.period === 'month' ? d.toLocaleDateString('en-IN', {month:'long', year:'numeric'}) : S.period === 'week' ? 'Week of ' + fmtDate(d) : fmtDate(d);
+      const lbl = S.period === 'month' ? d.toLocaleDateString(locale(), {month:'long', year:'numeric'}) : S.period === 'week' ? 'Week of ' + fmtDate(d) : fmtDate(d);
       showTip(e, `<b>${lbl}</b>Added ${sr.added[i]} · Sold or rented ${sr.closed[i]}<br>Edited ${sr.edited[i]} · Deleted ${sr.deleted[i]}`); };
     r.onmouseleave = hideTip;
   });
@@ -1290,7 +1519,7 @@ function viewActivity(m) {
   const diff = a => { if (!a.changes) return ''; try { const c = typeof a.changes === 'string' ? JSON.parse(a.changes) : a.changes;
     return '<div class="diff">' + Object.entries(c).map(([k, [o, n]]) => `${esc(k)}: <s>${esc(o === '' ? 'empty' : o)}</s> → ${esc(n === '' ? 'empty' : n)}`).join('<br>') + '</div>'; } catch (e) { return ''; } };
   m.innerHTML = `<div class="pagehead"><h1>Activity</h1><div class="chips"><button class="chip" data-a="" aria-pressed="${!S.act}">Everything</button>${acts.map(a => `<button class="chip" data-a="${a}" aria-pressed="${S.act === a}">${names[a]}</button>`).join('')}</div></div>
-  <section class="panel feed">${rows.length ? rows.map(a => `<div class="row"><div class="act ${a.action}">${names[a.action] || a.action}</div><div><div>${esc(a.summary)}${a.sn ? ' <span class="muted">#' + esc(a.sn) + '</span>' : ''}</div>${diff(a)}<div class="muted" style="font-size:12.5px">by ${esc(a.user)}</div></div><div class="muted" style="font-size:13px" title="${new Date(a.ts).toLocaleString('en-IN')}">${ago(a.ts)}</div></div>`).join('') : '<div class="empty">No activity yet. Changes appear here as soon as someone adds or edits a listing.</div>'}</section>`;
+  <section class="panel feed">${rows.length ? rows.map(a => `<div class="row"><div class="act ${a.action}">${names[a.action] || a.action}</div><div><div>${esc(a.summary)}${a.sn ? ' <span class="muted">#' + esc(a.sn) + '</span>' : ''}</div>${diff(a)}<div class="muted" style="font-size:12.5px">by ${esc(a.user)}</div></div><div class="muted" style="font-size:13px" title="${new Date(a.ts).toLocaleString(locale())}">${ago(a.ts)}</div></div>`).join('') : '<div class="empty">No activity yet. Changes appear here as soon as someone adds or edits a listing.</div>'}</section>`;
   $$('[data-a]', m).forEach(b => b.onclick = () => { S.act = b.dataset.a; viewActivity(m); });
 }
 
@@ -1318,6 +1547,8 @@ function viewSettings(m) {
     try {
       const r = await api('changePassword', { current: $('#pw0').value, password: $('#pw1').value });
       S.token = r.token; try { sessionStorage.setItem('tok', r.token); } catch (x) {}
+      let entity = ''; try { entity = localStorage.getItem('entity') || ''; } catch (x) {}
+      if (vault.matches(entity, S.user.username)) await vault.save(entity, S.user.username, $('#pw1').value);
       e.target.reset(); toast('Password changed');
     } catch (er) { if (er.code === 'AUTH') return handleErr(er); err.textContent = er.message; }
     btn.disabled = false;
@@ -1545,7 +1776,7 @@ function viewDeals(m) {
     <div class="grid2"><section class="panel"><h2>Payments pending</h2>${pend.length ? pend.map(l => `<div class="list-row crm"><div class="crm-main"><b>${esc(l.title)}</b><div class="crm-meta"><span class="muted">${l.status} ${fmtDate(l.closed)}</span><span>${rupees(pendingOf(l))} of ${rupees(l.commission)}</span></div></div><div class="acts"><button class="btn sm" data-paid="${l.sn}">Mark received</button><button class="btn sm" data-edit="${l.sn}">Edit</button></div></div>`).join('') : '<div class="muted">Nothing to collect.</div>'}
       ${missing ? `<p class="muted" style="font-size:13px">${plural(missing, 'closed deal')} with no commission entered. Open the listing to add it.</p>` : ''}</section>
     <div style="display:grid;gap:20px;align-content:start"><section class="panel"><h2>Last six months</h2><table class="mx"><thead><tr><th>Month</th><th>Deals</th><th>Commission</th><th>Received</th></tr></thead><tbody>
-      ${months.map(d => { const x = inMonth(d); return `<tr><td>${d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })}</td><td class="num">${x.length}</td><td class="num">${rupees(sum(x, l => Number(l.commission || 0)))}</td><td class="num">${rupees(sum(x, l => Number(l.commReceived || 0)))}</td></tr>`; }).join('')}</tbody></table></section>
+      ${months.map(d => { const x = inMonth(d); return `<tr><td>${d.toLocaleDateString(locale(), { month: 'short', year: '2-digit' })}</td><td class="num">${x.length}</td><td class="num">${rupees(sum(x, l => Number(l.commission || 0)))}</td><td class="num">${rupees(sum(x, l => Number(l.commReceived || 0)))}</td></tr>`; }).join('')}</tbody></table></section>
     <section class="panel"><h2>Agreements ending</h2>${rn.length ? rn.map(renewRow).join('') : `<div class="muted">None in the next ${S.settings.renewDays || 60} days.</div>`}</section></div></div>`;
   $$('[data-paid]', m).forEach(b => b.onclick = () => { const l = listingBy(b.dataset.paid); if (confirm(`Mark ${rupees(l.commission)} as received for "${l.title}"?`)) act('save', { item: { sn: l.sn, commReceived: l.commission } }, 'Payment recorded'); });
   bindCrm(m); bindCommon(m);
@@ -1690,6 +1921,18 @@ function setLook(v) {
 }
 $$('[data-look]').forEach(b => b.onclick = () => { track('design', b.dataset.look); try { localStorage.setItem('lookChoice', b.dataset.look); } catch (e) {} setLook(b.dataset.look); });
 setLook(LOOK);
+
+/* ======================= LANGUAGE SWITCH ======================= */
+function setLang(v) {
+  LANG = v;
+  document.documentElement.lang = v;
+  document.title = tr('Property Inventory');
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === v));
+  localise(document.body);
+  if (S.user && S.token) render();   // redraw so dates follow the language
+}
+$$('[data-lang]').forEach(b => b.onclick = () => { try { localStorage.setItem('langChoice', b.dataset.lang); } catch (e) {} setLang(b.dataset.lang); });
+setLang(LANG);
 
 /* ======================= START ======================= */
 (async function init() {
