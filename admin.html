@@ -6,7 +6,10 @@
 <meta name="robots" content="noindex">
 <title>Platform admin</title>
 <style>
-:root{--ink:#10222F;--ink2:#52636F;--paper:#EEF2F4;--card:#fff;--line:#D5DDE2;--rail:#0C1B26;--gold:#F2A900;--green:#0A6B52;--red:#A63A2B;--amber:#8A5A00;--blue:#1F5C8B}
+:root{--ink:#10222F;--ink2:#52636F;--paper:#EEF2F4;--card:#fff;--line:#D5DDE2;--rail:#0C1B26;--gold:#F2A900;--green:#0A6B52;--red:#A63A2B;--amber:#8A5A00;--blue:#1F5C8B;
+  --field:#fff;--head:#F8FAFB;--hover:#FFF8E5;--notebg:#FFF4D1;--bar:#2a78d6;color-scheme:light}
+:root[data-theme="dark"]{--ink:#E8EEF2;--ink2:#9FB0BC;--paper:#0E151B;--card:#17212A;--line:#2C3A45;--rail:#080E13;--green:#4FC3A1;--red:#FF8A75;--amber:#E9B44C;--blue:#79B8E8;
+  --field:#101921;--head:#1D2933;--hover:#25313B;--notebg:#3A301A;--bar:#3987e5;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,Segoe UI,Arial,sans-serif}
 h1,h2,h3{margin:0;line-height:1.25}h1{font-size:22px}h2{font-size:18px}h3{font-size:15px;margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
@@ -25,7 +28,7 @@ button{font:inherit;cursor:pointer}
 .btn.sm{padding:4px 10px;font-size:13px}
 .btn:disabled{opacity:.5}
 :focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.in{font:inherit;color:inherit;border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;width:100%;min-width:0}
+.in{font:inherit;color:inherit;border:1px solid var(--line);background:var(--field);border-radius:7px;padding:8px 10px;width:100%;min-width:0}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--ink2);min-width:0}
 label .in{font-weight:400;color:var(--ink);font-size:15px}
 label.check{flex-direction:row;align-items:center;gap:8px}
@@ -37,24 +40,24 @@ label.check{flex-direction:row;align-items:center;gap:8px}
 .counts button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--ink2);background:#F8FAFB}
-tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#FFF8E5}
+th{font-size:13px;color:var(--ink2);background:var(--head)}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--hover)}
 .state{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12.5px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
 .Active,.Paid{color:var(--green)}.Demo,.Scheduled{color:var(--blue)}.Grace,.Unpaid{color:var(--amber)}.Expired,.Suspended{color:var(--red)}.Notactivated,.Cancelled{color:var(--ink2)}
 .empty{background:var(--card);border:1px dashed var(--line);padding:28px;text-align:center;color:var(--ink2)}
 .box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}
-dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100% - 20px));max-height:92vh;color:var(--ink)}
+dialog{border:0;border-radius:10px;padding:0;width:min(680px,calc(100% - 20px));max-height:92vh;color:var(--ink);background:var(--card)}
 dialog::backdrop{background:rgba(12,27,38,.55)}
-.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
 .db{padding:16px 20px 24px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .facts div{font-weight:600}.facts span{display:block;font-size:12.5px;font-weight:400;color:var(--ink2)}
 .err{color:var(--red);font-size:13.5px;min-height:20px;margin:8px 0 0}
-.note{background:#FFF4D1;border-radius:7px;padding:10px 12px;font-size:13.5px}
+.note{background:var(--notebg);border-radius:7px;padding:10px 12px;font-size:13.5px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:50;max-width:92vw}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;z-index:50;max-width:92vw}
 #login{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--rail)}
-#login form{background:#fff;border-radius:10px;padding:28px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+#login form{background:var(--card);border-radius:10px;padding:28px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
 @media(max-width:700px){
   .grid{grid-template-columns:1fr}
   header.top{padding:8px 10px;gap:2px}header.top b{width:100%}header.top button{padding:7px 8px;font-size:14px}
@@ -64,13 +67,32 @@ dialog::backdrop{background:rgba(12,27,38,.55)}
   table.cards td{border:0;padding:3px 12px;display:flex;justify-content:space-between;gap:12px;text-align:right;overflow-wrap:anywhere}
   table.cards td::before{content:attr(data-l);color:var(--ink2);font-size:13px;text-align:left}
 }
+textarea.in{resize:vertical;min-height:150px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;text-align:left;color:inherit}
+.tile span{display:block;font-size:13px;color:var(--ink2)}.tile b{font-size:26px;line-height:1.3}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.panel h2{margin-bottom:12px}
+.cols{display:flex;gap:2px;align-items:flex-end;height:150px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.cols i{display:block;width:100%;max-width:28px;background:var(--bar);border-radius:4px 4px 0 0}
+.cols em{font-style:normal;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.cols div:hover i{opacity:.75}
+.axis{display:flex;gap:2px;font-size:11px;color:var(--ink2);margin-top:4px}.axis span{flex:1;text-align:center;min-width:0;overflow:hidden;white-space:nowrap}
+.hbar{display:grid;grid-template-columns:110px 1fr 36px;gap:10px;align-items:center;margin-bottom:8px;font-size:14px}
+.hbar i{display:block;height:12px;background:var(--bar);border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto}.scroll table{border:0}
+details summary{cursor:pointer;font-size:13px;color:var(--ink2);margin-top:8px}
+@media(max-width:700px){.scroll table.cards tr{background:var(--paper)}}
 /* invoice print: only the sheet goes to paper */
 .sheet{font-size:13.5px}.sheet table{border:0;margin:14px 0}.sheet th,.sheet td{padding:7px 8px}
 .sheet .r{text-align:right}
 @media print{
   body>*:not(dialog){display:none!important}
+  :root,:root[data-theme="dark"]{--ink:#10222F;--ink2:#52636F;--card:#fff;--line:#D5DDE2;color-scheme:light}
   body{background:#fff}
-  dialog{position:static;width:100%;max-width:100%;max-height:none;box-shadow:none;border-radius:0;margin:0}
+  dialog{background:#fff;color:#10222F;position:static;width:100%;max-width:100%;max-height:none;box-shadow:none;border-radius:0;margin:0}
   .dh,.noprint{display:none!important}.db{padding:0}
   @page{margin:16mm}
 }
@@ -89,8 +111,8 @@ dialog::backdrop{background:rgba(12,27,38,.55)}
 
 <div id="app" class="hidden">
   <header class="top"><b>Platform admin</b>
-    <button data-tab="tenants">Tenants</button><button data-tab="invoices">Invoices</button><button data-tab="packages">Packages</button><button data-tab="settings">Settings</button>
-    <button class="right" id="out">Sign out</button>
+    <button data-tab="dashboard">Dashboard</button><button data-tab="tenants">Tenants</button><button data-tab="activity">Activity</button><button data-tab="invoices">Invoices</button><button data-tab="packages">Packages</button><button data-tab="settings">Settings</button>
+    <button class="right" id="theme"></button><button id="out">Sign out</button>
   </header>
   <main id="main"></main>
 </div>
@@ -109,14 +131,34 @@ const day = v => v ? new Date(v + 'T00:00:00').toLocaleDateString('en-IN', { day
 const addDays = (d, n) => { const p = d.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)).toISOString().slice(0, 10); };
 const addMonths = (d, n) => { const p = d.split('-'); const last = new Date(Date.UTC(+p[0], +p[1] - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(+p[0], +p[1] - 1 + n, Math.min(+p[2], last))).toISOString().slice(0, 10); };
 const badge = s => `<span class="state ${String(s).replace(/\s/g, '')}">${esc(s)}</span>`;
-const S = { token: null, tab: 'tenants', filter: '', q: '', data: null };
+const S = { token: null, tab: 'dashboard', filter: '', q: '', data: null, act: { entity: '', source: '', q: '', from: '', to: '', failedOnly: false } };
 try { S.token = sessionStorage.getItem('ptok'); } catch (e) {}
 
+/* On-screen actions ride along with the next request */
+const events = [];
+let flushTimer;
+function track(a, d = '') {
+  if (!S.token) return;
+  events.push({ a, d });
+  clearTimeout(flushTimer); flushTimer = setTimeout(() => { if (events.length && S.token) api('p.track').catch(() => {}); }, 10000);
+}
+addEventListener('pagehide', () => { if (events.length && S.token && API_URL) navigator.sendBeacon(API_URL, JSON.stringify({ action: 'p.track', token: S.token, events: events.splice(0) })); });
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('#theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+let saved = '';
+try { saved = localStorage.getItem('adminTheme') || ''; } catch (e) {}
+setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('#theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(t); try { localStorage.setItem('adminTheme', t); } catch (e) {} track('theme', t);
+};
 async function api(action, data = {}) {
   if (!API_URL) throw new Error('Set API_URL near the bottom of admin.html first.');
   let j;
   try {
-    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...data }) });
+    const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, ...(events.length ? { events: events.splice(0) } : {}), ...data }) });
     j = await res.json();
   } catch (e) { throw new Error('Cannot reach the server. Check your connection and the Web App deployment.'); }
   if (!j.ok) { const er = new Error(j.error || 'Something went wrong.'); er.code = j.code; throw er; }
@@ -146,13 +188,108 @@ $('#loginForm').onsubmit = async e => {
   b.disabled = false;
 };
 $('#out').onclick = async () => { try { await api('p.logout'); } catch (e) {} signedOut(); };
-$$('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+$$('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; track('view', b.textContent); render(); });
 
 function render() {
   $$('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === S.tab));
-  ({ tenants: viewTenants, invoices: viewInvoices, packages: viewPackages, settings: viewSettings })[S.tab]();
+  ({ dashboard: viewDashboard, activity: viewActivity, tenants: viewTenants, invoices: viewInvoices, packages: viewPackages, settings: viewSettings })[S.tab]();
 }
 const tierName = code => (S.data.packages.find(p => p.code === code) || {}).name || code || '—';
+
+/* ---------- dashboard ---------- */
+const when = v => v ? new Date(v).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+const monthsBack = n => { const p = S.data.today.split('-'); return Array.from({ length: n }, (_, i) => new Date(Date.UTC(+p[0], +p[1] - n + i, 1)).toISOString().slice(0, 7)); };
+const monthName = m => new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short' });
+/* One series: bar height is the value; exact figures sit in the tooltip and the table */
+function columns(title, points, fmt = String) {
+  const max = Math.max(...points.map(p => p.value), 1), top = points.findIndex(p => p.value === max);
+  return `<section class="panel"><h2>${title}</h2><div class="cols">${points.map((p, i) => `<div title="${esc(p.tip || p.label + ': ' + fmt(p.value))}">${i === top ? `<em>${fmt(p.value)}</em>` : ''}<i style="height:${p.value ? Math.max(p.value / max * 85, 2) : 0}%"></i></div>`).join('')}</div>
+    <div class="axis">${points.map(p => `<span>${esc(p.short || p.label)}</span>`).join('')}</div>
+    <details><summary>Show as table</summary><table>${points.map(p => `<tr><td>${esc(p.label)}</td><td>${fmt(p.value)}</td></tr>`).join('')}</table></details></section>`;
+}
+function hbars(title, rows) {
+  const max = Math.max(...rows.map(r => r[1]), 1);
+  return `<section class="panel"><h2>${title}</h2>${rows.length ? rows.map(([n, v]) => `<div class="hbar" title="${esc(n)}: ${v}"><span>${esc(n)}</span><span><i style="width:${v / max * 100}%"></i></span><b>${v}</b></div>`).join('') : '<div class="muted">No tenants yet.</div>'}</section>`;
+}
+const needsEmail = t => (t.sub.allowed && t.sub.daysLeft <= 15) || t.sub.state === 'Grace' || t.sub.state === 'Expired';
+const lastMail = teid => { const m = S.data.emails.filter(e => e.teid === teid && e.status === 'Sent').pop(); return m ? m.sentAt : ''; };
+function viewDashboard() {
+  const D = S.data, all = D.tenants, live = D.invoices.filter(i => i.status !== 'Cancelled');
+  const count = st => all.filter(t => t.sub.state === st).length;
+  const sum = rows => rows.reduce((a, i) => a + i.total, 0);
+  const y = +D.today.slice(0, 4), fyStart = (+D.today.slice(5, 7) >= 4 ? y : y - 1) + '-04-01';
+  const use = teid => D.usage.find(u => u.teid === teid) || {};
+  const total = k => all.reduce((a, t) => a + (use(t.teid)[k] || 0), 0);
+  const attention = all.filter(t => needsEmail(t) || t.sub.state === 'Not activated' || t.sub.state === 'Suspended').sort((a, b) => (a.expiresOn || '').localeCompare(b.expiresOn || ''));
+  const due = all.filter(t => needsEmail(t) && t.email);
+  const tile = (label, value, go) => `<${go === undefined ? 'div' : 'button data-go="' + go + '"'} class="tile"><span>${label}</span><b>${value}</b></${go === undefined ? 'div' : 'button'}>`;
+  const months = monthsBack(12);
+  $('#main').innerHTML = `
+    <div class="head"><h1>Dashboard</h1><button class="btn" id="refresh">Refresh</button></div>
+    <div class="tiles">${tile('Tenants', all.length, '')}${tile('Active', count('Active'), 'Active')}${tile('On demo', count('Demo'), 'Demo')}${tile('In grace', count('Grace'), 'Grace')}
+      ${tile('Expired', count('Expired'), 'Expired')}${tile('Ending in 15 days', all.filter(t => t.sub.allowed && t.sub.daysLeft <= 15).length, 'soon')}</div>
+    <div class="tiles">${tile('Billed this financial year', money(sum(live.filter(i => i.billedOn >= fyStart))))}${tile('Collected', money(sum(live.filter(i => i.status === 'Paid' && i.billedOn >= fyStart))))}
+      ${tile('Outstanding (all)', money(sum(live.filter(i => i.status === 'Unpaid'))))}${tile('Listings', total('listings'))}${tile('Enquiries', total('enquiries'))}${tile('Logins', total('users'))}</div>
+    <div class="panels">
+      ${columns('Billed per month', months.map(m => ({ label: monthName(m) + ' ' + m.slice(0, 4), short: monthName(m), value: Math.round(sum(live.filter(i => i.billedOn.startsWith(m)))) })), money)}
+      ${columns('New tenants per month', months.map(m => ({ label: monthName(m) + ' ' + m.slice(0, 4), short: monthName(m), value: all.filter(t => t.createdOn.startsWith(m)).length })))}
+      ${hbars('Tenants by status', STATES.map(s => [s, count(s)]).filter(r => r[1]))}
+      ${hbars('Tenants by package', [...D.packages.map(p => [p.name, all.filter(t => t.tier === p.code).length]), ['None yet', all.filter(t => !t.tier).length]].filter(r => r[1]))}
+    </div>
+    <div class="panels"><div id="daily" class="panel muted">Loading activity…</div><section class="panel"><h2>Recent activity</h2><div id="recent" class="muted">Loading…</div></section></div>
+    <section class="panel" style="margin-bottom:14px"><div class="head"><h2 style="margin:0">Needs attention</h2>${due.length ? `<button class="btn sm" id="bulk">Email reminder to ${due.length}</button>` : ''}</div>
+      ${attention.length ? `<div class="scroll"><table class="cards"><thead><tr><th>Entity</th><th>Status</th><th>Deactivates</th><th>Last emailed</th><th></th></tr></thead><tbody>${attention.map(t => `<tr><td data-l="Entity"><b>${esc(t.name)}</b></td><td data-l="Status">${badge(t.sub.state)}</td><td data-l="Deactivates">${day(t.expiresOn)}</td><td data-l="Last emailed">${lastMail(t.teid) ? when(lastMail(t.teid)) : '—'}</td><td data-l=""><button class="btn sm" data-open="${esc(t.teid)}">Open</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted">Nothing to follow up.</div>'}</section>
+    <section class="panel"><h2>Usage by tenant</h2>
+      ${all.length ? `<div class="scroll"><table class="cards"><thead><tr><th>Entity</th><th>Listings</th><th>Available</th><th>Closed</th><th>Enquiries</th><th>Logins</th><th>Last sign in</th><th>Last change</th></tr></thead><tbody>${all.map(t => { const u = use(t.teid); return `<tr class="click" tabindex="0" data-open="${esc(t.teid)}"><td data-l="Entity"><b>${esc(t.name)}</b></td><td data-l="Listings">${u.listings || 0}${t.maxListings ? ' of ' + t.maxListings : ''}</td><td data-l="Available">${u.available || 0}</td><td data-l="Closed">${u.closed || 0}</td><td data-l="Enquiries">${u.enquiries || 0}</td><td data-l="Logins">${u.users || 0}${t.maxUsers ? ' of ' + t.maxUsers : ''}</td><td data-l="Last sign in">${when(u.lastLogin)}</td><td data-l="Last change">${when(u.lastChange)}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="muted">No tenants yet.</div>'}</section>`;
+  $$('[data-go]').forEach(b => b.onclick = () => { S.tab = 'tenants'; S.filter = b.dataset.go; render(); });
+  $$('[data-open]').forEach(b => { b.onclick = () => openTenant(b.dataset.open); b.onkeydown = e => { if (e.key === 'Enter') openTenant(b.dataset.open); }; });
+  $('#refresh').onclick = e => { e.target.disabled = true; load().catch(er => er.code === 'AUTH' ? signedOut(er.message) : toast(er.message)); };
+  if ($('#bulk')) $('#bulk').onclick = async e => {
+    if (!confirm(`Send the reminder email to ${due.length} tenant${due.length === 1 ? '' : 's'}?`)) return;
+    const r = await run(e.target, 'p.emailBulk', { teids: due.map(t => t.teid) });
+    if (r) { toast(`${r.sent} sent${r.failed.length ? ', ' + r.failed.length + ' failed' : ''}`); if (r.failed.length) alert(r.failed.join('\n')); }
+  };
+  api('p.activity', { limit: 8 }).then(r => {
+    if (S.tab !== 'dashboard') return;
+    const pts = r.daily.map(d => ({ label: day(d.day), short: d.day.slice(8), value: d.app + d.admin, tip: `${day(d.day)}: ${d.app} in the app, ${d.admin} in admin, ${d.failed} failed` }));
+    $('#daily').outerHTML = columns('Actions per day, last 14 days', pts);
+    $('#recent').innerHTML = r.rows.length ? r.rows.map(a => `<div style="margin-bottom:8px;color:var(--ink)"><b>${esc(a.action)}</b> ${esc(a.detail)}<div class="muted small">${esc([a.entity || 'Platform', a.user, when(a.at)].join(', '))}${a.result === 'OK' ? '' : ' — ' + esc(a.result)}</div></div>`).join('') : 'Nothing yet.';
+  }).catch(e => { if (e.code === 'AUTH') signedOut(e.message); else if ($('#daily')) $('#daily').textContent = e.message; });
+}
+
+/* ---------- activity ---------- */
+function viewActivity() {
+  const f = S.act;
+  $('#main').innerHTML = `<div class="head"><h1>Activity</h1><button class="btn" id="csv">Export CSV</button></div>
+    <form id="ff" class="box" style="margin-bottom:12px"><div class="row">
+      <label>Entity<select class="in" name="entity"><option value="">All</option>${S.data.tenants.map(t => `<option ${t.name === f.entity ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>
+      <label>Done in<select class="in" name="source"><option value="">Anywhere</option>${['App', 'Admin', 'System'].map(x => `<option ${x === f.source ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${field('from', 'From', f.from, 'date')}${field('to', 'To', f.to, 'date')}${field('q', 'Search', f.q, 'search')}
+      <label class="check"><input type="checkbox" name="failedOnly" ${f.failedOnly ? 'checked' : ''}> Failed only</label>
+      <button class="btn primary">Show</button></div></form>
+    <div id="acts" class="muted">Loading…</div>`;
+  let rows = [];
+  const fetchRows = () => api('p.activity', { ...S.act, limit: 300 }).then(r => {
+    if (!$('#acts')) return;
+    rows = r.rows;
+    $('#acts').innerHTML = rows.length ? `<p class="small">${r.matched > rows.length ? `Newest ${rows.length} of ${r.matched} matches` : `${rows.length} entries`}</p>
+      <table class="cards" style="color:var(--ink)"><thead><tr><th>When</th><th>Where</th><th>Entity</th><th>User</th><th>Action</th><th>Detail</th><th>Result</th></tr></thead><tbody>
+      ${rows.map(a => `<tr><td data-l="When">${when(a.at)}</td><td data-l="Where">${esc(a.source)}</td><td data-l="Entity">${esc(a.entity || '—')}</td><td data-l="User">${esc(a.user)}</td><td data-l="Action">${esc(a.action)}</td><td data-l="Detail">${esc(a.detail)}</td><td data-l="Result">${a.result === 'OK' ? 'OK' : `<span class="Expired">${esc(a.result)}</span>`}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">No activity matches.</div>';
+  }).catch(e => { if (e.code === 'AUTH') signedOut(e.message); else if ($('#acts')) $('#acts').textContent = e.message; });
+  $('#ff').onsubmit = e => { e.preventDefault(); const v = values($('#ff')); S.act = { ...v, failedOnly: !!v.failedOnly }; fetchRows(); };
+  $('#csv').onclick = () => {
+    if (!rows.length) { toast('Nothing to export'); return; }
+    // A leading = + - @ would run as a formula in a spreadsheet
+    const cell = v => '"' + String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"';
+    const head = ['at', 'source', 'entity', 'user', 'action', 'detail', 'result'];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + [head, ...rows.map(r => head.map(k => r[k]))].map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+    a.download = `activity-${S.data.today}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    track('exportCsv', rows.length + ' rows');
+  };
+  fetchRows();
+}
 
 /* ---------- tenants ---------- */
 const STATES = ['Active', 'Demo', 'Grace', 'Expired', 'Not activated', 'Scheduled', 'Suspended'];
@@ -253,6 +390,10 @@ function openTenant(teid, note) {
       <button class="btn danger" id="susp">${t.suspended ? 'Lift suspension' : 'Suspend now'}</button>
     </div><div class="err" id="gerr" role="alert"></div>
 
+    <h3>Email</h3>
+    ${t.email ? `<div id="mailbox"><button class="btn sm" id="write">Write expiry reminder to ${esc(t.email)}</button></div>` : '<div class="muted">Add an email address under Business details to send reminders.</div>'}
+    ${S.data.emails.filter(m => m.teid === teid).slice(-5).reverse().map(m => `<div class="small muted">${when(m.sentAt)}: ${esc(m.subject)} (${esc(m.status)})</div>`).join('')}
+
     <h3>Invoices</h3>
     ${invoices.length ? invoiceTable(invoices, false) : '<div class="muted">None yet.</div>'}
 
@@ -303,6 +444,14 @@ function openTenant(teid, note) {
     if (await run(e.target, 'p.suspend', { teid, on: !t.suspended }, t.suspended ? 'Suspension lifted' : 'Suspended', $('#gerr'))) openTenant(teid);
   };
   $('#df').onsubmit = async e => { e.preventDefault(); if (await run($('#dsave'), 'p.update', { teid, item: values($('#df')) }, 'Details saved', $('#derr'))) openTenant(teid); };
+  if ($('#write')) $('#write').onclick = async e => {
+    e.target.disabled = true;
+    try {
+      const m = await api('p.emailPreview', { teid });
+      $('#mailbox').innerHTML = `<form id="mf"><div class="grid">${field('subject', 'Subject', m.subject, 'text', 'required maxlength="200"', 'full')}<label class="full">Message<textarea class="in" name="body" required>${esc(m.body)}</textarea></label></div><div class="err" id="merr" role="alert"></div><button class="btn primary" id="msend">Send email</button></form>`;
+      $('#mf').onsubmit = async ev => { ev.preventDefault(); if (await run($('#msend'), 'p.sendEmail', { teid, ...values($('#mf')) }, 'Email sent', $('#merr'))) openTenant(teid); };
+    } catch (er) { if (er.code === 'AUTH') signedOut(er.message); else { toast(er.message); e.target.disabled = false; } }
+  };
   $('#loadu').onclick = async e => {
     e.target.disabled = true;
     try {
@@ -357,6 +506,7 @@ function inWords(n) {
 }
 function openInvoice(no) {
   const i = S.data.invoices.find(x => x.invoiceNo === no), s = S.data.settings;
+  track('invoiceView', no);
   const teid = i.teid;
   // Same state code (first two digits of GSTIN), or an unregistered buyer: CGST + SGST. Otherwise IGST.
   const inter = i.tenantGstin && s.sellerGstin && i.tenantGstin.slice(0, 2) !== s.sellerGstin.slice(0, 2);
@@ -366,7 +516,7 @@ function openInvoice(no) {
     <p class="noprint"><button class="btn primary" id="print">Print / Save as PDF</button> <button class="btn" id="back">Back</button></p>
     <div class="sheet">
       <div class="head" style="align-items:flex-start;flex-wrap:nowrap">
-        <div><h1>${esc(s.sellerName || 'Add your business name in Settings')}</h1><div>${esc(s.sellerAddress)}</div><div>${esc([s.sellerPhone, s.sellerEmail].filter(Boolean).join(', '))}</div>${s.sellerGstin ? `<div>GSTIN: ${esc(s.sellerGstin)}</div>` : ''}</div>
+        <div><h1>${esc(s.sellerName || 'Add your business name in Settings')}</h1><div>${esc(s.sellerAddress)}</div><div>${esc([s.sellerPhone, s.sellerEmail].filter(Boolean).join(', '))}</div><div>${esc(s.sellerWebsite)}</div>${s.sellerGstin ? `<div>GSTIN: ${esc(s.sellerGstin)}</div>` : ''}</div>
         <div class="r"><h2>${i.taxRate ? 'Tax invoice' : 'Invoice'}</h2><div>${esc(no)}</div><div>${day(i.billedOn)}</div>${i.status === 'Cancelled' ? '<div class="state Cancelled">Cancelled</div>' : i.status === 'Paid' ? '<div class="state Paid">Paid</div>' : ''}</div>
       </div>
       <div><b>Billed to</b><div>${esc(i.tenantName)}</div><div>${esc(i.tenantAddress)}</div>${i.tenantGstin ? `<div>GSTIN: ${esc(i.tenantGstin)}</div>` : ''}</div>
@@ -379,7 +529,7 @@ function openInvoice(no) {
       ${s.bankDetails ? `<p><b>Payment to</b><br>${esc(s.bankDetails)}</p>` : ''}
       ${s.invoiceNote ? `<p class="muted">${esc(s.invoiceNote)}</p>` : ''}
     </div>`);
-  $('#print').onclick = () => { const title = document.title; document.title = 'Invoice ' + no.replace(/\//g, '-'); window.print(); document.title = title; };
+  $('#print').onclick = () => { track('invoicePrint', no); const title = document.title; document.title = 'Invoice ' + no.replace(/\//g, '-'); window.print(); document.title = title; };
   $('#back').onclick = () => { $('#dlg').close(); if (S.tab === 'tenants') openTenant(teid); };
 }
 
@@ -402,16 +552,26 @@ function viewSettings() {
       ${field('sellerName', 'Business name', s.sellerName)}${field('sellerGstin', 'GSTIN (blank: no tax is charged)', s.sellerGstin, 'text', 'maxlength="15"')}
       ${field('sellerAddress', 'Address', s.sellerAddress, 'text', '', 'full')}
       ${field('sellerPhone', 'Phone (shown to tenants whose plan ended)', s.sellerPhone)}${field('sellerEmail', 'Email', s.sellerEmail, 'email')}
-      ${field('bankDetails', 'Bank or UPI details', s.bankDetails, 'text', '', 'full')}
+      ${field('sellerWebsite', 'Website', s.sellerWebsite, 'text', 'placeholder="www.example.com"')}${field('bankDetails', 'Bank or UPI details', s.bankDetails)}
       ${field('invoicePrefix', 'Invoice number prefix', s.invoicePrefix, 'text', 'maxlength="8"')}${field('taxRate', 'GST rate %', s.taxRate, 'number', 'min="0" max="50"')}
       ${field('sacCode', 'SAC code', s.sacCode)}${field('invoiceNote', 'Note at the foot of invoices', s.invoiceNote)}
       ${field('demoDays', 'Default demo days', s.demoDays, 'number', 'min="1"')}${field('graceDays', 'Default grace days', s.graceDays, 'number', 'min="0"')}
-    </div><div class="err" id="serr" role="alert"></div><button class="btn primary" id="ssave">Save settings</button></form>
+    </div>
+    <h3>Expiry emails</h3>
+    <p class="muted small">Sent from the Google account that runs the script. Replies go to the email above.${S.data.mailQuota === null ? '' : ` Emails left today: ${S.data.mailQuota}.`}</p>
+    <div class="grid">
+      <label>Send automatically at 9 am<select class="in" name="autoEmail"><option value="No">Off</option><option value="Yes" ${s.autoEmail === 'Yes' ? 'selected' : ''}>On</option></select></label>
+      ${field('reminderDays', 'Days before deactivation', s.reminderDays)}
+      ${field('emailSubject', 'Subject', s.emailSubject, 'text', '', 'full')}
+      <label class="full">Message<textarea class="in" name="emailBody">${esc(s.emailBody)}</textarea></label>
+      <div class="full muted small">Filled in for each tenant: {contact} {entity} {status} {package} {endDate} {seller} {phone} {email} {website}</div>
+    </div><div class="err" id="serr" role="alert"></div><button class="btn primary" id="ssave">Save settings</button> <button type="button" class="btn" id="test">Send me a test email</button></form>
     <form class="box" id="pf" style="margin-top:16px"><h2 style="margin-bottom:12px">Change admin password</h2><div class="grid">
       ${field('current', 'Current password', '', 'password', 'required autocomplete="current-password"', 'full')}
       ${field('password', 'New password', '', 'password', 'required minlength="8" autocomplete="new-password"')}${field('again', 'New password again', '', 'password', 'required autocomplete="new-password"')}
     </div><div class="err" id="perr" role="alert"></div><button class="btn" id="psave">Change password</button></form>`;
   $('#sf').onsubmit = e => { e.preventDefault(); run($('#ssave'), 'p.settings', { settings: values($('#sf')) }, 'Settings saved', $('#serr')); };
+  $('#test').onclick = e => run(e.target, 'p.testEmail', {}, 'Test email sent', $('#serr'));
   $('#pf').onsubmit = async e => {
     e.preventDefault(); const v = values($('#pf'));
     if (v.password !== v.again) { $('#perr').textContent = 'The two new passwords do not match.'; return; }
